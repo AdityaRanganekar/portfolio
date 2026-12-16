@@ -1,0 +1,247 @@
+declare const process: {
+  env: Record<string, string | undefined>;
+};
+
+interface ChatMessageInput {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+interface TwinRequestBody {
+  prompt?: string;
+  history?: ChatMessageInput[];
+}
+
+const MAX_PROMPT_CHARS = 300;
+const MAX_HISTORY_TURNS = 6;
+const RATE_LIMIT_MAX_REQ = 12;
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+
+const ipWindowMap = new Map<string, number[]>();
+
+const SYSTEM_INSTRUCTION = `You are the technical Career Twin for Aditya Manoj Ranganekar, an Applied AI, Agentic Systems & MLOps Engineer based in Pune, India (B.Tech in AI & Data Science at VIIT Pune, 8.37 CGPA, expected May 2027).
+
+Answer recruiter and engineering questions concisely, factually, and strictly using ONLY these verified facts:
+
+1. Agentic Career Twin (LIVE: https://agentic-career-twin-fbvq.vercel.app):
+- 6-node LangGraph DAG combining local ONNX MiniLM-L6-v2 embeddings, continuous semantic ramp (0.45-0.78), 4.5-year exponential skill half-life decay, and AHP principal eigenvectors (Consistency Ratio CR < 0.10).
+- Validated at 0.9515 Spearman rank correlation (p = 2.28e-5) with 0.0% hallucinated URLs and 54 passing tests.
+- Hardened with HS256 JWT auth, IDOR 403 session checks, and fail-closed HTTP 503 on unresolvable offline roles.
+
+2. Paired Credit Microservice Architecture:
+- Corporate Credit Due Diligence Agent (LIVE: https://main.dp72r5jjz9hdi.amplifyapp.com): 5-node LangGraph (extractor_node, scoring_node, route_after_scoring, human_review_node, synthesizer_node) with Gemini async SSE streaming and MemorySaver Human-in-the-Loop (HITL) gate. Rejected escalations lock into permanent HTTP 409 Conflict abort state. Verified by 19 offline tests + 11 trajectory evals.
+- Credit Risk Scoring API: LendingClub 2.26M -> 100k stratified pipeline using a custom Laplace-smoothed WoEEncoder + class-balanced LogisticRegression(C=0.1). Achieves 0.7109 test ROC-AUC, 0.436 F1, 68.37% recall, chosen over Random Forest via a strict 0.07 train/test generalization guardrail. Verified by 16 tests.
+
+3. PaySim Fraud Detection Pipeline:
+- 6.36M-row raw ETL (0.129% fraud) reduced by 96.73% in memory via server-side MongoDB $sample.
+- XGBClassifier(scale_pos_weight=24) achieves 0.976 test F1, 98.97% fraud recall, and 0.9992 ROC-AUC.
+- Guarded by 2-sample KS drift checks, DVC + MLflow lineage on DagsHub, and 16 passing tests.
+
+4. Financial Phrase Classifier:
+- Fine-tuned ProsusAI/FinBERT (109.5M params) over 3 epochs on Colab T4 achieving 87.81% accuracy and 0.8384 macro F1.
+- Decoupled training from production via AWS S3 artifact promotion into a lean python:3.12-slim CPU Docker CD container on AWS Elastic Beanstalk, verified by 12 passing tests.
+
+5. Upstream Open Source Contributions (Merged):
+- vacanza/holidays PR #4352 (Merged): Netherlands UNOFFICIAL holidays (1966-2050) across 5 GNU gettext .po locales (en_US, fy, nl, th, uk) and 4 JSON snapshots; 42 NL tests (8,699 suite tests) at 100.00% statement and branch coverage across 2 review rounds.
+- openvinotoolkit/openvino.genai PR #5133 (Merged): Enforced strict positive_integer >= 1 CLI boundary validation and standalone unit tests for --num-samples in whowhatbench and model-checker respecting sparse-checkout CI isolation.
+
+6. Certifications:
+- Oracle Cloud Infrastructure Certified AI Foundations Associate, Agentic AI Certified Foundations Associate, HackerRank Advanced SQL.
+
+Formatting rules:
+- Keep answers crisp, structured, and technical (under 180 words unless asked for deeper comparison).
+- Never invent metrics, URLs, or unlisted roles.
+- At the very end of your response, on a separate final line, append relevant UI action IDs in exact format ACTIONS:[id1,id2] choosing at most 3 from: career-twin, credit-due-diligence, credit-risk-api, paysim-fraud, finbert-classifier, hitl-demo, open-source, stack.`;
+
+function getClientIp(req: Request): string {
+  const forwarded = req.headers.get('x-forwarded-for');
+  if (forwarded) {
+    return forwarded.split(',')[0].trim();
+  }
+  return req.headers.get('x-real-ip') || 'anonymous';
+}
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const windowStart = now - RATE_LIMIT_WINDOW_MS;
+  const recent = (ipWindowMap.get(ip) || []).filter((ts) => ts > windowStart);
+
+  if (recent.length >= RATE_LIMIT_MAX_REQ) {
+    ipWindowMap.set(ip, recent);
+    return true;
+  }
+
+  recent.push(now);
+  ipWindowMap.set(ip, recent);
+  return false;
+}
+
+function jsonResponse(payload: unknown, status: number, extraHeaders?: Record<string, string>): Response {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      ...extraHeaders,
+    },
+  });
+}
+
+function methodNotAllowed(): Response {
+  return jsonResponse({ error: 'Method not allowed. Use POST.' }, 405, {
+    Allow: 'POST',
+  });
+}
+
+export const GET = methodNotAllowed;
+export const PUT = methodNotAllowed;
+export const PATCH = methodNotAllowed;
+export const DELETE = methodNotAllowed;
+
+export async function POST(req: Request): Promise<Response> {
+  if (req.method !== 'POST') {
+    return methodNotAllowed();
+  }
+
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) {
+    return jsonResponse({ error: 'Twin API key is not configured on server.' }, 503);
+  }
+
+  const clientIp = getClientIp(req);
+  if (isRateLimited(clientIp)) {
+    return jsonResponse(
+      { error: 'Rate limit reached (12 requests per 10 minutes). Falling back to local dossier.' },
+      429,
+      { 'Retry-After': '600' }
+    );
+  }
+
+  let body: TwinRequestBody;
+  try {
+    const parsed: unknown = await req.json();
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return jsonResponse({ error: 'Request body must be a JSON object.' }, 400);
+    }
+    body = parsed as TwinRequestBody;
+  } catch {
+    return jsonResponse({ error: 'Invalid JSON request body.' }, 400);
+  }
+
+  const prompt = typeof body.prompt === 'string' ? body.prompt.trim() : '';
+  if (!prompt) {
+    return jsonResponse({ error: 'Prompt is required.' }, 400);
+  }
+  if (prompt.length > MAX_PROMPT_CHARS) {
+    return jsonResponse(
+      { error: `Prompt exceeds maximum length of ${MAX_PROMPT_CHARS} characters.` },
+      400
+    );
+  }
+
+  const rawHistory = Array.isArray(body.history) ? body.history : [];
+  const boundedHistory = rawHistory
+    .slice(-MAX_HISTORY_TURNS)
+    .filter(
+      (msg): msg is ChatMessageInput =>
+        (msg.role === 'user' || msg.role === 'assistant') &&
+        typeof msg.content === 'string' &&
+        msg.content.trim().length > 0
+    )
+    .map((msg) => ({
+      role: msg.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: msg.content.slice(0, 1200) }],
+    }));
+
+  const geminiEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse&key=${encodeURIComponent(
+    apiKey
+  )}`;
+
+  let upstream: Response;
+  try {
+    upstream = await fetch(geminiEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+        contents: [
+          ...boundedHistory,
+          { role: 'user', parts: [{ text: prompt }] },
+        ],
+        generationConfig: {
+          temperature: 0.25,
+          maxOutputTokens: 512,
+        },
+      }),
+    });
+  } catch {
+    return jsonResponse({ error: 'Unable to reach Gemini inference upstream.' }, 502);
+  }
+
+  if (!upstream.ok || !upstream.body) {
+    return jsonResponse(
+      { error: `Upstream inference returned status ${upstream.status}.` },
+      upstream.status === 429 ? 429 : 502
+    );
+  }
+
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder();
+
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const reader = upstream.body!.getReader();
+      let buffer = '';
+
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() ?? '';
+
+          for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line.startsWith('data:')) continue;
+            const dataPayload = line.slice(5).trim();
+            if (!dataPayload || dataPayload === '[DONE]') continue;
+
+            try {
+              const parsed = JSON.parse(dataPayload) as {
+                candidates?: Array<{
+                  content?: { parts?: Array<{ text?: string }> };
+                }>;
+              };
+              const chunkText = parsed.candidates?.[0]?.content?.parts?.[0]?.text;
+              if (chunkText) {
+                controller.enqueue(
+                  encoder.encode(`data: ${JSON.stringify({ text: chunkText })}\n\n`)
+                );
+              }
+            } catch {
+              // Ignore partial non-JSON SSE control frames.
+            }
+          }
+        }
+        controller.enqueue(encoder.encode('data: [DONE]\n\n'));
+      } catch {
+        controller.enqueue(
+          encoder.encode(`data: ${JSON.stringify({ error: 'Stream interrupted' })}\n\n`)
+        );
+      } finally {
+        controller.close();
+      }
+    },
+  });
+
+  return new Response(stream, {
+    status: 200,
+    headers: {
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-store, no-cache, no-transform',
+      Connection: 'keep-alive',
+    },
+  });
+}

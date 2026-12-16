@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aditya Manoj Ranganekar — Applied AI, Agentic Systems &amp; MLOps Engineer</title>
+    <meta
+      name="description"
+      content="Engineering portfolio of Aditya Manoj Ranganekar (Pune, India): multi-agent LangGraph architectures, Human-in-the-Loop credit workflows, ONNX retrieval systems, production MLOps pipelines, and upstream open-source contributions."
+    />
+    <meta name="author" content="Aditya Manoj Ranganekar" />
+    <meta name="theme-color" content="#08080A" />
+    <meta
+      property="og:title"
+      content="Aditya Manoj Ranganekar — Applied AI, Agentic Systems &amp; MLOps Engineer"
+    />
+    <meta
+      property="og:description"
+      content="Production agentic systems, paired microservice credit risk architectures, and verified MLOps pipelines."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      (function () {
+        var STORAGE_KEY = 'portfolio-theme';
+        var theme = 'dark';
+        try {
+          var stored = window.localStorage.getItem(STORAGE_KEY);
+          if (stored === 'light' || stored === 'dark') {
+            theme = stored;
+          }
+        } catch (_) {}
+        var root = document.documentElement;
+        root.classList.toggle('dark', theme === 'dark');
+        root.dataset.theme = theme;
+        root.style.colorScheme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) {
+          meta.setAttribute('content', theme === 'dark' ? '#08080A' : '#F7F7F9');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

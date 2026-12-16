@@ -1,0 +1,165 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+:root {
+  --bg-canvas: #F7F7F9;
+  --bg-surface: #FFFFFF;
+  --bg-surface-hover: #FAFAFC;
+  --bg-recessed: #EFEFF4;
+  --bg-input: #EFEFF4;
+  --bg-chrome: rgba(247, 247, 249, 0.84);
+
+  --bg-segment-track: #E5E5EA;
+  --bg-segment-thumb: #FFFFFF;
+  --segment-track-border: rgba(11, 11, 14, 0.06);
+  --segment-thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.06);
+  --segment-text-active: #0B0B0E;
+  --segment-text-inactive: #52525B;
+
+  --text-primary: #0B0B0E;
+  --text-secondary: #52525B;
+  --text-muted: #63636B;
+
+  --border-hairline: rgba(11, 11, 14, 0.08);
+  --border-strong: rgba(11, 11, 14, 0.16);
+  --highlight-top: none;
+
+  --accent-live: #047857;
+  --accent-hitl: #9A4406;
+  --accent-active: #1D4ED8;
+}
+
+.dark {
+  --bg-canvas: #08080A;
+  --bg-surface: #111114;
+  --bg-surface-hover: #16161B;
+  --bg-recessed: #050507;
+  --bg-input: rgba(0, 0, 0, 0.45);
+  --bg-chrome: rgba(8, 8, 10, 0.82);
+
+  --bg-segment-track: #0B0B0D;
+  --bg-segment-thumb: #27272D;
+  --segment-track-border: rgba(255, 255, 255, 0.08);
+  --segment-thumb-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 1px 2px rgba(0, 0, 0, 0.45);
+  --segment-text-active: #F5F5F7;
+  --segment-text-inactive: #8E8E93;
+
+  --text-primary: #F5F5F7;
+  --text-secondary: #A1A1AA;
+  --text-muted: #8E8E93;
+
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+  --accent-live: #10B981;
+  --accent-hitl: #F59E0B;
+  --accent-active: #3B82F6;
+}
+
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+    scroll-behavior: smooth;
+    scroll-padding-top: 84px;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--accent-active) 24%, transparent);
+    color: var(--text-primary);
+  }
+
+  input,
+  textarea,
+  button,
+  select {
+    font-family: inherit;
+  }
+
+  textarea {
+    resize: none;
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  textarea:-webkit-autofill:hover,
+  textarea:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px var(--bg-recessed) inset;
+    box-shadow: 0 0 0 1000px var(--bg-recessed) inset;
+    -webkit-text-fill-color: var(--text-primary);
+    caret-color: var(--text-primary);
+    transition: background-color 9999s ease-in-out 0s;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-active);
+    outline-offset: 2px;
+  }
+}
+
+.font-display-tight {
+  font-family: var(--font-sans);
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+}
+
+.font-mono-telemetry {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+.editorial-prose {
+  max-width: 68ch;
+  line-height: 1.65;
+}
+
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--highlight-top);
+}
+
+.segment-track {
+  background-color: var(--bg-segment-track);
+  border: 1px solid var(--segment-track-border);
+}
+
+.segment-thumb {
+  background-color: var(--bg-segment-thumb);
+  box-shadow: var(--segment-thumb-shadow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

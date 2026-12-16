@@ -1,0 +1,31 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+dist-ssr/
+*.tsbuildinfo
+.eslintcache
+coverage/
+
+# Environment files
+.env
+.env.*
+*.local
+!.env.example
+
+# Vercel & deployment caches
+.vercel/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+DESIGN.md
+plan.md
