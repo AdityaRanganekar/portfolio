@@ -642,25 +642,44 @@ export function CreditBridgeDiagram({ mode, onModeChange }: CreditBridgeDiagramP
         </div>
 
         {/* Mobile Vertical Flow (< 640px) */}
-        <div className="sm:hidden space-y-2">
+        <div className="sm:hidden">
           {[
             {
               step: '01',
               title: 'Application Intake & LangGraph Orchestrator',
               sub: 'extractor_node · SSE stream start',
               active: stage === 'intake',
+              connectorActive: stage !== 'intake',
+              connectorColor: 'var(--accent-active)',
+              connectorDashed: false,
             },
             {
               step: '02',
               title: 'Credit Risk Scoring API',
               sub: `POST /predict_json · WoEEncoder + LogReg · PD ${scenario.simulatedPd}`,
               active: stage === 'scoring',
+              connectorActive:
+                stage === 'evaluating' ||
+                stage === 'auto-cleared' ||
+                stage === 'hitl-paused' ||
+                stage === 'authorized' ||
+                stage === 'rejected',
+              connectorColor: 'var(--accent-active)',
+              connectorDashed: false,
             },
             {
               step: '03',
               title: 'Risk Threshold Evaluator',
               sub: scenario.thresholdRule,
               active: stage === 'evaluating',
+              connectorActive:
+                isHighRiskGateEdgeActive || isLowRiskBypassActive,
+              connectorColor: isHitlAmber
+                ? 'var(--accent-hitl)'
+                : isLowRiskBypassActive
+                  ? 'var(--accent-live)'
+                  : 'var(--accent-active)',
+              connectorDashed: mode === 'low-risk',
             },
             {
               step: '04',
@@ -675,6 +694,9 @@ export function CreditBridgeDiagram({ mode, onModeChange }: CreditBridgeDiagramP
                       : 'Human escalation checkpoint',
               active: stage === 'hitl-paused' || stage === 'rejected',
               amber: stage === 'hitl-paused',
+              connectorActive: isEmeraldTerminal,
+              connectorColor: 'var(--accent-live)',
+              connectorDashed: mode === 'low-risk',
             },
             {
               step: '05',
@@ -682,28 +704,65 @@ export function CreditBridgeDiagram({ mode, onModeChange }: CreditBridgeDiagramP
               sub: terminalOutcome,
               active: isEmeraldTerminal,
               emerald: isEmeraldTerminal,
+              connectorActive: false,
+              connectorColor: 'var(--accent-live)',
+              connectorDashed: false,
             },
-          ].map((item) => (
-            <div
-              key={item.step}
-              className={`rounded-xl border p-3 bg-[var(--bg-surface)] ${
-                item.amber
-                  ? 'border-[var(--accent-hitl)]'
-                  : item.emerald
-                    ? 'border-[var(--accent-live)]'
-                    : item.active
-                      ? 'border-[var(--accent-active)]'
-                      : 'border-[var(--border-hairline)]'
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[var(--text-primary)]">
-                  {item.step} · {item.title}
-                </span>
+          ].map((item, idx, arr) => (
+            <div key={item.step} className="flex flex-col">
+              <div
+                className={`rounded-xl border p-3 bg-[var(--bg-surface)] ${
+                  item.amber
+                    ? 'border-[var(--accent-hitl)]'
+                    : item.emerald
+                      ? 'border-[var(--accent-live)]'
+                      : item.active
+                        ? 'border-[var(--accent-active)]'
+                        : 'border-[var(--border-hairline)]'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[var(--text-primary)]">
+                    {item.step} · {item.title}
+                  </span>
+                </div>
+                <p className="font-mono-telemetry text-[11px] text-[var(--text-secondary)] mt-1">
+                  {item.sub}
+                </p>
               </div>
-              <p className="font-mono-telemetry text-[11px] text-[var(--text-secondary)] mt-1">
-                {item.sub}
-              </p>
+
+              {idx < arr.length - 1 && (
+                <div className="h-6 flex items-center justify-center" aria-hidden="true">
+                  <svg width="16" height="24" viewBox="0 0 16 24" fill="none">
+                    <path
+                      d="M 8 0 L 8 19"
+                      stroke={item.connectorActive ? item.connectorColor : 'var(--border-strong)'}
+                      strokeWidth={1.35}
+                      strokeDasharray={item.connectorDashed ? '3 3' : undefined}
+                      strokeOpacity={item.connectorActive ? 0.35 : 1}
+                    />
+                    {item.connectorActive && !shouldReduceMotion && (
+                      <motion.path
+                        d="M 8 0 L 8 19"
+                        stroke={item.connectorColor}
+                        strokeWidth={2}
+                        strokeDasharray="4 6"
+                        strokeLinecap="round"
+                        initial={{ strokeDashoffset: 0 }}
+                        animate={{ strokeDashoffset: -10 }}
+                        transition={{ duration: 0.9, repeat: Infinity, ease: 'linear' }}
+                      />
+                    )}
+                    <path
+                      d="M 4.5 16.5 L 8 21.5 L 11.5 16.5"
+                      stroke={item.connectorActive ? item.connectorColor : 'var(--border-strong)'}
+                      strokeWidth={1.5}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </div>
+              )}
             </div>
           ))}
         </div>

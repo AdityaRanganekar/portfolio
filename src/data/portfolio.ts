@@ -683,11 +683,15 @@ export const CERTIFICATIONS: CertificationRecord[] = [
     name: 'Oracle Cloud Infrastructure Certified AI Foundations Associate',
     issuer: 'Oracle',
     badgeLabel: 'Verified Credential',
+    credentialUrl:
+      'https://catalog-education.oracle.com/ords/certview/sharebadge?id=3D8322A93A55CD58A00022020EB3C679C76E810AA170DF982953658F03D5EBB9',
   },
   {
     name: 'Agentic AI Certified Foundations Associate',
     issuer: 'Oracle',
     badgeLabel: 'Verified Credential',
+    credentialUrl:
+      'https://catalog-education.oracle.com/ords/certview/sharebadge?id=E128107A3B2E9D73A35122FD73A375157BBAA0B5D7EF2CEB36BEACE2731449208',
   },
   {
     name: 'HackerRank Advanced SQL',
@@ -698,10 +702,10 @@ export const CERTIFICATIONS: CertificationRecord[] = [
 ];
 
 export const TWIN_STARTER_PROMPTS: string[] = [
-  "What are Aditya's strongest AI and backend skills?",
-  'Walk me through his two live agent projects.',
-  'How did he build and deploy his MLOps pipelines?',
-  'Tell me about his merged open-source PRs.',
+  'What are your strongest AI and backend skills?',
+  'Walk me through your two live agent projects.',
+  'How did you build and deploy your MLOps pipelines?',
+  'Tell me about your merged open-source PRs.',
 ];
 
 export const TWIN_FALLBACK_ENTRIES: TwinFallbackEntry[] = [
@@ -709,10 +713,10 @@ export const TWIN_FALLBACK_ENTRIES: TwinFallbackEntry[] = [
     id: 'skills-fallback',
     keywords: ['strongest', 'skills', 'backend', 'stack', 'fastapi', 'docker', 'aws', 'postgres', 'neon'],
     answerMarkdown: [
-      'Aditya pairs **FastAPI**, **Docker**, and **GitHub Actions CI/CD** across all five production systems with stateful **LangGraph** orchestration and **AWS** cloud deployment:',
-      '- **Applied AI & Agents:** Builds multi-node **LangGraph** workflows with **Google Gemini**, local **ONNX Runtime** embeddings, **PyTorch / FinBERT**, and **Scikit-learn & XGBoost**.',
-      '- **Backend & Data:** Ships fail-closed **FastAPI** services backed by **PostgreSQL (Neon)**, **MongoDB**, and **AWS** (S3, ECR, EC2, Elastic Beanstalk, Amplify).',
-      '- **Verification:** Covers every project and upstream PR with **pytest** suites, automated trajectory evals, and **MLflow & DagsHub** tracking.',
+      'I pair **FastAPI**, **Docker**, and **GitHub Actions CI/CD** across all five production systems with stateful **LangGraph** orchestration and **AWS** cloud deployment:',
+      '- **Applied AI & Agents:** I build multi-node **LangGraph** workflows with **Google Gemini**, local **ONNX Runtime** embeddings, **PyTorch / FinBERT**, and **Scikit-learn & XGBoost**.',
+      '- **Backend & Data:** I ship fail-closed **FastAPI** services backed by **PostgreSQL (Neon)**, **MongoDB**, and **AWS** (S3, ECR, EC2, Elastic Beanstalk, Amplify).',
+      '- **Verification:** I cover every project and upstream PR with **pytest** suites, automated trajectory evals, and **MLflow & DagsHub** tracking.',
     ].join('\n\n'),
     actionChips: [
       { type: 'scroll-section', label: 'View Proof-Linked Stack', sectionId: 'stack' },
@@ -723,9 +727,9 @@ export const TWIN_FALLBACK_ENTRIES: TwinFallbackEntry[] = [
     id: 'live-agents-fallback',
     keywords: ['live agent', 'agent projects', 'two live', 'live'],
     answerMarkdown: [
-      'Aditya has two live **LangGraph** applications in production, each pairing LLM reasoning with strict deterministic guardrails:',
+      'I have two live **LangGraph** applications in production, each pairing LLM reasoning with strict deterministic guardrails:',
       '- **Agentic Career Twin:** Matches candidate evidence to role rubrics using local ONNX embeddings and mathematical calibration (**0.9515** Spearman correlation, **0.0%** hallucinated URLs, **54** tests).',
-      '- **Corporate Credit Due Diligence Agent:** Streams live underwriting telemetry from a paired FastAPI risk model and pauses high-risk borrowers for human sign-off—locking rejected cases with an immutable HTTP 409 guard (**19** tests + **11** evals).',
+      '- **Corporate Credit Due Diligence Agent:** Streams live underwriting telemetry from a paired FastAPI risk model and pauses high-risk borrowers for human sign-off, locking rejected cases with an immutable HTTP 409 guard (**19** tests + **11** evals).',
     ].join('\n\n'),
     actionChips: [
       { type: 'open-dossier', label: 'Open Career Twin Dossier', systemId: 'career-twin' },
@@ -737,7 +741,7 @@ export const TWIN_FALLBACK_ENTRIES: TwinFallbackEntry[] = [
     id: 'career-twin-fallback',
     keywords: ['career twin', 'dag', '6-node', 'spearman', '0.9515', 'onnx', 'minilm', 'ahp', '54'],
     answerMarkdown: [
-      '**Agentic Career Twin** is a live 6-node **LangGraph** evaluator built so scores stay calibrated and every cited link is real:',
+      'I built **Agentic Career Twin** as a live 6-node **LangGraph** evaluator so scores stay calibrated and every cited link is real:',
       '- **Local Retrieval & Scoring:** Combines CPU **ONNX MiniLM-L6-v2** retrieval, recency decay, and AHP eigenvector weights to hit **0.9515** Spearman rank correlation.',
       '- **Production Guardrails:** Enforces **0.0%** hallucinated URLs, JWT session isolation, fail-closed HTTP 503 role checks, and **54** passing tests.',
     ].join('\n\n'),
@@ -750,7 +754,7 @@ export const TWIN_FALLBACK_ENTRIES: TwinFallbackEntry[] = [
     id: 'credit-hitl-fallback',
     keywords: ['credit', 'hitl', 'memorysaver', '409', 'woe', 'lendingclub', '0.7109', 'sse', 'microservice'],
     answerMarkdown: [
-      'The **Corporate Credit Due Diligence Agent** and **Credit Risk Scoring API** split LLM orchestration from risk math across two FastAPI services:',
+      'My **Corporate Credit Due Diligence Agent** and **Credit Risk Scoring API** split LLM orchestration from risk math across two FastAPI services:',
       '- **Human-in-the-Loop Workbench:** Streams real-time **Google Gemini** progress over SSE, calls `/predict_json`, and pauses high-risk deals at a MemorySaver checkpoint (**19** tests + **11** trajectory evals).',
       '- **Calibrated Scoring API:** Trains a Laplace-smoothed WoE Logistic Regression model on LendingClub loans (**0.7109** ROC-AUC, **68.37%** default recall, **16** tests).',
     ].join('\n\n'),
@@ -764,7 +768,7 @@ export const TWIN_FALLBACK_ENTRIES: TwinFallbackEntry[] = [
     id: 'mlops-fallback',
     keywords: ['mlops', 'pipelines', 'deploy', 'paysim', 'fraud', '6.36m', 'mongodb', 'xgboost', '0.976', 'finbert', '87.81', 'docker', 's3'],
     answerMarkdown: [
-      'Aditya builds reproducible, cost-aware MLOps pipelines tracked with **DVC**, **MLflow**, and **DagsHub** and deployed via **Docker** and **AWS**:',
+      'I build reproducible, cost-aware MLOps pipelines tracked with **DVC**, **MLflow**, and **DagsHub** and deployed via **Docker** and **AWS**:',
       '- **PaySim Fraud Detection Pipeline:** Cuts **6.36M**-row ETL memory by **96.73%** in MongoDB, trains XGBoost to **0.976** F1 and **98.97%** recall, and guards production batches with drift checks (**16** tests).',
       '- **Financial Phrase Classifier:** Fine-tunes **ProsusAI/FinBERT** on GPU (**87.81%** accuracy, **0.8384** macro F1), syncs weights through AWS S3, and ships a lean CPU Docker image on Elastic Beanstalk (**12** tests).',
     ].join('\n\n'),
@@ -777,7 +781,7 @@ export const TWIN_FALLBACK_ENTRIES: TwinFallbackEntry[] = [
     id: 'oss-fallback',
     keywords: ['open source', 'open-source', 'oss', 'prs', 'merged', 'intel', 'openvino', 'vacanza', 'holidays', '4352'],
     answerMarkdown: [
-      'Aditya has two merged, maintainer-reviewed open-source pull requests:',
+      'I have two merged, maintainer-reviewed open-source pull requests:',
       '- **Intel openvino.genai (PR #5133):** Added strict `--num-samples` positive-integer validation and standalone unit tests across `whowhatbench` and `model-checker` for sparse-checkout CI.',
       '- **vacanza/holidays (PR #4352):** Shipped Netherlands unofficial holidays (1966–2050) across 5 gettext locales and 4 JSON snapshots with **100.00%** branch coverage across **42** NL tests (**8,699** suite total).',
     ].join('\n\n'),
@@ -792,8 +796,8 @@ export const TWIN_GENERAL_FALLBACK: TwinFallbackEntry = {
   id: 'general-fallback',
   keywords: [],
   answerMarkdown: [
-    '**Aditya Manoj Ranganekar** is an Applied AI, Agentic Systems, and MLOps Engineer in Pune, India (B.Tech AI & Data Science, VIIT Pune, **8.37** CGPA, Expected May 2027).',
-    'His work spans two live **LangGraph** apps (**Agentic Career Twin** at **0.9515** Spearman correlation and the **Corporate Credit Due Diligence Agent** with HITL checkpoints), production **PaySim Fraud** (**0.976** F1) and **FinBERT** (**87.81%** accuracy) pipelines, and merged PRs in **Intel OpenVINO GenAI** and **vacanza/holidays**.',
+    "I'm **Aditya Manoj Ranganekar**, an Applied AI, Agentic Systems, and MLOps Engineer in Pune, India (B.Tech AI & Data Science, VIIT Pune, **8.37** CGPA, Expected May 2027).",
+    'My work spans two live **LangGraph** apps (**Agentic Career Twin** at **0.9515** Spearman correlation and the **Corporate Credit Due Diligence Agent** with HITL checkpoints), production **PaySim Fraud** (**0.976** F1) and **FinBERT** (**87.81%** accuracy) pipelines, and merged PRs in **Intel OpenVINO GenAI** and **vacanza/holidays**.',
   ].join('\n\n'),
   actionChips: [
     { type: 'open-dossier', label: 'Open Career Twin Dossier', systemId: 'career-twin' },

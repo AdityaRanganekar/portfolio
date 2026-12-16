@@ -325,11 +325,11 @@ export function CommandTwinDrawer({
               />
             </Dialog.Overlay>
 
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+            <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 pointer-events-none">
               <Dialog.Content
                 forceMount
                 aria-describedby="twin-drawer-desc"
-                className="pointer-events-auto w-full max-w-2xl focus-visible:outline-none"
+                className="pointer-events-auto w-full sm:max-w-2xl focus-visible:outline-none"
               >
                 <motion.div
                   initial={
@@ -367,11 +367,16 @@ export function CommandTwinDrawer({
                       ? { duration: 0.15 }
                       : { duration: 0.42, ease: [0.16, 1, 0.3, 1] }
                   }
-                  className="w-full h-[min(620px,84dvh)] origin-bottom rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-2xl flex flex-col overflow-hidden"
+                  className="w-full h-[90dvh] sm:h-[min(640px,84dvh)] origin-bottom rounded-t-2xl rounded-b-none sm:rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-2xl flex flex-col overflow-hidden"
                 >
                   <Dialog.Description id="twin-drawer-desc" className="sr-only">
                     Chat with Aditya Ranganekar&apos;s AI Twin about his projects, tech stack, and merged open-source pull requests.
                   </Dialog.Description>
+
+          {/* Mobile Sheet Grab Handle */}
+          <div className="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0" aria-hidden="true">
+            <span className="h-1 w-9 rounded-full bg-[var(--border-strong)]" />
+          </div>
 
           {/* Pinned Top Header */}
           <motion.header
@@ -379,7 +384,7 @@ export function CommandTwinDrawer({
             animate={sectionAnimate}
             exit={sectionExit}
             transition={sectionTransition}
-            className="px-4 py-3 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] flex items-center justify-between gap-3 shrink-0"
+            className="px-4 py-2.5 sm:px-5 sm:py-3 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] flex items-center justify-between gap-3 shrink-0"
           >
             <div className="flex items-center gap-2.5 min-w-0">
               <Terminal
@@ -483,39 +488,50 @@ export function CommandTwinDrawer({
                 </div>
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-6">
                 {messages.map((msg) => (
                   <div key={msg.id}>
                     {msg.role === 'user' ? (
                       <div className="flex justify-end">
-                        <div className="max-w-[82%] px-3.5 py-2.5 rounded-2xl rounded-br-sm bg-[var(--text-primary)] text-[var(--bg-canvas)] text-sm leading-relaxed">
+                        <div className="max-w-[82%] px-4 py-2.5 rounded-2xl rounded-br-sm bg-[var(--text-primary)] text-[var(--bg-canvas)] text-sm leading-relaxed">
                           {msg.content}
                         </div>
                       </div>
                     ) : (
-                      <div className="flex justify-start">
-                        <div className="min-w-[160px] max-w-[92%] space-y-3 p-3.5 sm:p-4 rounded-2xl rounded-bl-sm border border-[var(--border-hairline)] bg-[var(--bg-recessed)]">
-                          <div className="flex items-center justify-between gap-2">
+                      <div className="space-y-2.5 py-0.5">
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            aria-hidden="true"
+                            className="h-7 w-7 rounded-full border border-[var(--border-strong)] bg-[var(--bg-recessed)] font-mono-telemetry text-[11px] font-semibold text-[var(--text-primary)] inline-flex items-center justify-center shrink-0"
+                          >
+                            AR
+                          </span>
+                          <span className="text-xs font-semibold text-[var(--text-primary)]">
+                            Aditya&apos;s Twin
+                          </span>
+                          {msg.sourceMode === 'fallback' && (
                             <span className="font-mono-telemetry text-[11px] text-[var(--text-muted)]">
-                              {msg.sourceMode === 'fallback' ? 'Local Mode' : 'AI Twin'}
+                              · Local Mode
                             </span>
-                            {msg.isStreaming && (
-                              <span className="font-mono-telemetry text-[11px] text-[var(--accent-active)]">
-                                Streaming
-                              </span>
-                            )}
-                          </div>
+                          )}
+                          {msg.isStreaming && (
+                            <span className="font-mono-telemetry text-[11px] text-[var(--accent-active)]">
+                              · Streaming
+                            </span>
+                          )}
+                        </div>
 
+                        <div className="pl-0 sm:pl-9 space-y-3">
                           <TwinMarkdownBody content={msg.content} isStreaming={msg.isStreaming} />
 
                           {!msg.isStreaming && msg.actionChips.length > 0 && (
-                            <div className="flex flex-wrap gap-2 pt-2 border-t border-[var(--border-hairline)]">
+                            <div className="flex flex-wrap gap-2 pt-1">
                               {msg.actionChips.map((chip) => (
                                 <button
                                   key={`${msg.id}-${chip.label}`}
                                   type="button"
                                   onClick={() => onExecuteAction(chip)}
-                                  className="min-h-[44px] sm:min-h-[34px] px-3 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:border-[var(--accent-active)] text-xs font-medium text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                                  className="min-h-[44px] sm:min-h-[34px] px-3 rounded-full border border-[var(--border-strong)] bg-[var(--bg-recessed)] hover:border-[var(--accent-active)] text-xs font-medium text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                                 >
                                   {chip.type === 'run-hitl-demo' ? (
                                     <Activity
@@ -601,10 +617,10 @@ export function CommandTwinDrawer({
             </div>
 
             <div className="flex items-center justify-between gap-3 px-0.5">
-              <span className="font-mono-telemetry text-[11px] text-[var(--text-muted)]">
+              <span className="hidden sm:inline font-mono-telemetry text-[11px] text-[var(--text-muted)]">
                 Esc to close
               </span>
-              <span className="font-mono-telemetry text-[11px] tabular-nums text-[var(--text-muted)]">
+              <span className="ml-auto sm:ml-0 font-mono-telemetry text-[11px] tabular-nums text-[var(--text-muted)]">
                 {input.length}/{MAX_TWIN_PROMPT_CHARS}
               </span>
             </div>

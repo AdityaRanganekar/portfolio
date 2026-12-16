@@ -4,7 +4,6 @@ import {
   Award,
   Check,
   Copy,
-  Download,
   GraduationCap,
   Mail,
 } from 'lucide-react';
@@ -200,15 +199,6 @@ export function Footer() {
                 </a>
               );
             })}
-
-            <a
-              href={OWNER_PROFILE.cvPath}
-              download
-              className="min-h-[44px] px-4 rounded-xl bg-[var(--text-primary)] text-[var(--bg-canvas)] hover:opacity-90 text-xs font-semibold inline-flex items-center gap-1.5 transition-opacity"
-            >
-              <Download size={14} strokeWidth={1.5} aria-hidden="true" />
-              <span>Download Resume</span>
-            </a>
           </div>
         </div>
       </div>

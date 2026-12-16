@@ -315,11 +315,15 @@ export function CareerTwinDag() {
         </div>
 
         {/* Mobile Vertical Directional Pipeline (< 640px) */}
-        <div className="sm:hidden space-y-2">
+        <div className="sm:hidden">
           {nodes.map((node, index) => {
             const isSelected = node.id === activeNode.id;
+            const nextNode = nodes[index + 1];
+            const isConnectorActive =
+              Boolean(nextNode) && (isSelected || nextNode.id === activeNode.id);
+
             return (
-              <div key={node.id} className="relative">
+              <div key={node.id} className="flex flex-col">
                 <button
                   ref={(el) => {
                     mobileNodeRefs.current[index] = el;
@@ -355,6 +359,38 @@ export function CareerTwinDag() {
                     {node.mappedTests} tests
                   </span>
                 </button>
+
+                {nextNode && (
+                  <div className="h-6 flex items-center justify-center" aria-hidden="true">
+                    <svg width="16" height="24" viewBox="0 0 16 24" fill="none">
+                      <path
+                        d="M 8 0 L 8 19"
+                        stroke={isConnectorActive ? 'var(--accent-active)' : 'var(--border-strong)'}
+                        strokeWidth={1.35}
+                        strokeOpacity={isConnectorActive ? 0.35 : 1}
+                      />
+                      {isConnectorActive && !shouldReduceMotion && (
+                        <motion.path
+                          d="M 8 0 L 8 19"
+                          stroke="var(--accent-active)"
+                          strokeWidth={2}
+                          strokeDasharray="4 6"
+                          strokeLinecap="round"
+                          initial={{ strokeDashoffset: 0 }}
+                          animate={{ strokeDashoffset: -10 }}
+                          transition={{ duration: 0.9, repeat: Infinity, ease: 'linear' }}
+                        />
+                      )}
+                      <path
+                        d="M 4.5 16.5 L 8 21.5 L 11.5 16.5"
+                        stroke={isConnectorActive ? 'var(--accent-active)' : 'var(--border-strong)'}
+                        strokeWidth={1.5}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </div>
+                )}
               </div>
             );
           })}

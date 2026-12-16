@@ -302,8 +302,28 @@ export function Navbar({
             onClick={onOpenTwin}
             tabIndex={showDock ? 0 : -1}
             aria-hidden={!showDock}
-            className="min-h-[52px] px-5 py-3 rounded-full bg-[var(--bg-surface)] command-dock-glow inline-flex items-center gap-3.5 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer max-w-md w-full sm:w-auto"
+            className="relative min-h-[50px] sm:min-h-[56px] px-5 sm:px-6 py-2.5 sm:py-3.5 rounded-full bg-[var(--bg-surface)] command-dock-glow inline-flex items-center gap-3.5 text-sm sm:text-[15px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer max-w-full sm:max-w-lg w-full sm:w-auto"
           >
+            <svg
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-[1px] h-[calc(100%+2px)] w-[calc(100%+2px)] overflow-visible"
+            >
+              <rect
+                x="1"
+                y="1"
+                width="calc(100% - 2px)"
+                height="calc(100% - 2px)"
+                rx="999"
+                ry="999"
+                fill="none"
+                stroke="#2563EB"
+                strokeWidth="2"
+                pathLength="100"
+                strokeDasharray="18 82"
+                strokeLinecap="round"
+                className="dock-beam-rect"
+              />
+            </svg>
             <Terminal
               size={16}
               strokeWidth={1.75}
@@ -313,7 +333,7 @@ export function Navbar({
             <span className="sm:hidden font-medium text-[var(--text-primary)] whitespace-nowrap">
               Ask AI Twin
             </span>
-            <span className="hidden sm:inline truncate max-w-[330px]">
+            <span className="hidden sm:inline truncate max-w-[360px]">
               {DOCK_HINTS[activeSection]}
             </span>
             <kbd className="font-mono-telemetry text-[11px] text-[var(--text-muted)] px-2 py-0.5 rounded-md bg-[var(--bg-recessed)] border border-[var(--border-hairline)] shrink-0">

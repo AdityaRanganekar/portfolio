@@ -175,9 +175,29 @@
     0 4px 16px -4px color-mix(in srgb, var(--accent-active) 22%, transparent);
 }
 
+@keyframes dock-beam-run {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+.dock-beam-rect {
+  animation: dock-beam-run 4s linear infinite;
+  filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.55));
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .dock-beam-rect {
+    animation: none;
+    stroke-dasharray: none;
+    stroke-opacity: 0.45;
   }
 
   *,
