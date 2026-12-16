@@ -556,107 +556,110 @@ export const PROOF_STACK_CATEGORIES: TechStackCategory[] = [
   {
     id: 'agentic-llm',
     title: 'Agentic & LLM Systems',
-    description: 'Stateful orchestration, deterministic calibration, and streaming human-in-the-loop workflows.',
+    description: 'Stateful orchestration, grounded retrieval, and interactive streaming interfaces.',
     skills: [
       {
         name: 'LangGraph',
-        context: '6-node Career Twin DAG & 5-node Credit HITL workflow',
+        context: 'Powers stateful multi-node orchestration in Agentic Career Twin and the HITL Credit Due Diligence workbench.',
         provingIds: ['career-twin', 'credit-due-diligence'],
       },
       {
-        name: 'MemorySaver HITL',
-        context: 'Interrupt/resume checkpoints with permanent 409 Conflict abort state',
-        provingIds: ['credit-due-diligence'],
+        name: 'Google Gemini',
+        context: 'Drives grounded synthesis and real-time SSE agent streaming across both live agent deployments.',
+        provingIds: ['career-twin', 'credit-due-diligence'],
       },
       {
-        name: 'Gemini Flash SSE',
-        context: 'Real-time async SSE streaming workbench & portfolio Twin API',
-        provingIds: ['credit-due-diligence', 'career-twin'],
-      },
-      {
-        name: 'AHP Eigenvectors',
-        context: 'CR < 0.10 pairwise calibration achieving 0.9515 Spearman ρ',
+        name: 'ONNX Runtime (FastEmbed)',
+        context: 'Runs local CPU MiniLM-L6-v2 semantic retrieval with zero external embedding API latency.',
         provingIds: ['career-twin'],
+      },
+      {
+        name: 'React & TypeScript',
+        context: 'Delivers interactive DAG, SSE stream, and Human-in-the-Loop review interfaces for both live agent apps.',
+        provingIds: ['career-twin', 'credit-due-diligence'],
       },
     ],
   },
   {
     id: 'mlops-inference',
     title: 'MLOps & Classical / Deep ML',
-    description: 'Memory-efficient ETL, calibrated credit risk scoring, drift monitoring, and lean container CD.',
+    description: 'Calibrated risk models, imbalanced fraud pipelines, transformer fine-tuning, and experiment tracking.',
     skills: [
       {
-        name: 'ONNX MiniLM-L6-v2',
-        context: 'Zero-API local CPU embeddings with 0.45–0.78 semantic ramp',
-        provingIds: ['career-twin'],
+        name: 'Scikit-learn & XGBoost',
+        context: 'Covers calibrated WoE Logistic Regression, XGBoost fraud detection (0.976 F1), and evaluation math.',
+        provingIds: ['career-twin', 'credit-risk-api', 'paysim-fraud'],
       },
       {
-        name: 'XGBoost',
-        context: '0.976 F1 / 98.97% recall fraud detection with scale_pos_weight=24',
-        provingIds: ['paysim-fraud'],
-      },
-      {
-        name: 'ProsusAI/FinBERT',
-        context: '109.5M-param T4 fine-tuning at 87.81% acc / 0.8384 macro F1',
+        name: 'PyTorch / FinBERT',
+        context: 'Fine-tuned ProsusAI/FinBERT (109.5M params) to 87.81% accuracy for financial sentiment inference.',
         provingIds: ['finbert-classifier'],
       },
       {
-        name: 'WoEEncoder + LogReg',
-        context: 'Laplace-smoothed LendingClub PD calibration (0.7109 ROC-AUC)',
-        provingIds: ['credit-risk-api'],
-      },
-      {
-        name: 'DVC + MLflow + DagsHub',
-        context: 'Reproducible data lineage, metric tracking, and 2-sample KS drift checks',
-        provingIds: ['paysim-fraud', 'credit-risk-api', 'finbert-classifier'],
+        name: 'MLflow & DagsHub',
+        context: 'Tracks datasets, parameters, and reproducible training runs across the credit scoring, fraud, and NLP pipelines.',
+        provingIds: ['credit-risk-api', 'paysim-fraud', 'finbert-classifier'],
       },
     ],
   },
   {
     id: 'backend-data',
     title: 'Backend, Data & Cloud Infra',
-    description: 'Typed API microservices, server-side aggregation pipelines, and decoupled cloud deployment.',
+    description: 'Typed API services, containerized serving, database engineering, and AWS deployment.',
     skills: [
       {
         name: 'FastAPI',
-        context: 'Typed scoring & agent endpoints with fail-closed HTTP 422/403/503 gates',
-        provingIds: ['career-twin', 'credit-due-diligence', 'credit-risk-api'],
+        context: 'Serves typed, fail-closed inference and agent orchestration endpoints across all five portfolio systems.',
+        provingIds: ['career-twin', 'credit-due-diligence', 'credit-risk-api', 'paysim-fraud', 'finbert-classifier'],
       },
       {
-        name: 'MongoDB $sample',
-        context: '96.73% ETL memory reduction across 6.36M PaySim transactions',
-        provingIds: ['paysim-fraud'],
+        name: 'Docker',
+        context: 'Packages reproducible CPU inference and API runtimes across every deployed system and pipeline.',
+        provingIds: ['career-twin', 'credit-due-diligence', 'credit-risk-api', 'paysim-fraud', 'finbert-classifier'],
       },
       {
-        name: 'Docker + AWS S3 / EB',
-        context: 'python:3.12-slim CPU serving decoupled from Colab T4 training',
-        provingIds: ['finbert-classifier'],
+        name: 'AWS (S3, ECR, EC2, EB, Amplify)',
+        context: 'Hosts Amplify frontends, S3 artifact registries, ECR images, and Elastic Beanstalk / EC2 serving stacks.',
+        provingIds: ['credit-due-diligence', 'credit-risk-api', 'paysim-fraud', 'finbert-classifier'],
       },
       {
-        name: 'HS256 JWT + IDOR Guards',
-        context: 'Strict session isolation and allowlisted URL grounding',
+        name: 'MongoDB',
+        context: 'Stores loan and transaction datasets and cuts 6.36M-row ETL memory by 96.73% via server-side aggregation.',
+        provingIds: ['credit-risk-api', 'paysim-fraud'],
+      },
+      {
+        name: 'PostgreSQL (Neon)',
+        context: 'Persists authenticated session records and tenant-isolated evaluation state for Agentic Career Twin.',
         provingIds: ['career-twin'],
       },
     ],
   },
   {
     id: 'testing-oss',
-    title: 'Testing & Upstream OSS',
-    description: 'High-coverage verification, trajectory evals, and upstream maintainer-reviewed engineering.',
+    title: 'Testing, CI/CD & Upstream OSS',
+    description: 'Automated test suites, trajectory evaluations, CI pipelines, and maintainer-reviewed upstream PRs.',
     skills: [
       {
-        name: 'pytest & Branch Coverage',
-        context: '98+ verified project tests & 100.00% coverage in vacanza/holidays #4352',
-        provingIds: ['career-twin', 'credit-risk-api', 'paysim-fraud', 'finbert-classifier', 'vacanza-holidays'],
+        name: 'GitHub Actions CI/CD',
+        context: 'Automates test verification, container builds, and deployment checks across all five engineering projects.',
+        provingIds: ['career-twin', 'credit-due-diligence', 'credit-risk-api', 'paysim-fraud', 'finbert-classifier'],
       },
       {
-        name: 'Trajectory Evals',
-        context: '11 end-to-end LangGraph routing evals + 19 offline unit tests',
-        provingIds: ['credit-due-diligence'],
+        name: 'pytest & Automated Evals',
+        context: 'Verifies invariants, branch coverage, and agent routing across all five projects and both merged OSS PRs.',
+        provingIds: [
+          'career-twin',
+          'credit-due-diligence',
+          'credit-risk-api',
+          'paysim-fraud',
+          'finbert-classifier',
+          'vacanza-holidays',
+          'openvino-genai',
+        ],
       },
       {
-        name: 'CLI & Locale Engineering',
-        context: 'Intel openvino.genai boundary validation & 5-locale GNU gettext updates',
+        name: 'Upstream OSS & CLI Engineering',
+        context: 'Delivered maintainer-reviewed PRs in Intel OpenVINO GenAI (#5133) and vacanza/holidays (#4352).',
         provingIds: ['openvino-genai', 'vacanza-holidays'],
       },
     ],
@@ -679,7 +682,7 @@ export const CERTIFICATIONS: CertificationRecord[] = [
   },
   {
     name: 'Agentic AI Certified Foundations Associate',
-    issuer: 'Certification Body',
+    issuer: 'Oracle',
     badgeLabel: 'Verified Credential',
   },
   {
@@ -691,20 +694,48 @@ export const CERTIFICATIONS: CertificationRecord[] = [
 ];
 
 export const TWIN_STARTER_PROMPTS: string[] = [
-  "Walk me through the Agentic Career Twin's 6-node DAG and 0.9515 rank correlation.",
-  "How does the Credit Agent's MemorySaver HITL gate interact with the Credit Risk API?",
-  'Compare MLOps rigor across the PaySim Fraud (6.36M rows) and FinBERT pipelines.',
-  "Summarize Aditya's upstream open-source work at Intel OpenVINO and vacanza/holidays.",
+  "What are Aditya's strongest AI and backend skills?",
+  'Walk me through his two live agent projects.',
+  'How did he build and deploy his MLOps pipelines?',
+  'Tell me about his merged open-source PRs.',
 ];
 
 export const TWIN_FALLBACK_ENTRIES: TwinFallbackEntry[] = [
   {
+    id: 'skills-fallback',
+    keywords: ['strongest', 'skills', 'backend', 'stack', 'fastapi', 'docker', 'aws', 'postgres', 'neon'],
+    answerMarkdown: [
+      'Aditya pairs **FastAPI**, **Docker**, and **GitHub Actions CI/CD** across all five production systems with stateful **LangGraph** orchestration and **AWS** cloud deployment:',
+      '- **Applied AI & Agents:** Builds multi-node **LangGraph** workflows with **Google Gemini**, local **ONNX Runtime** embeddings, **PyTorch / FinBERT**, and **Scikit-learn & XGBoost**.',
+      '- **Backend & Data:** Ships fail-closed **FastAPI** services backed by **PostgreSQL (Neon)**, **MongoDB**, and **AWS** (S3, ECR, EC2, Elastic Beanstalk, Amplify).',
+      '- **Verification:** Covers every project and upstream PR with **pytest** suites, automated trajectory evals, and **MLflow & DagsHub** tracking.',
+    ].join('\n\n'),
+    actionChips: [
+      { type: 'scroll-section', label: 'View Proof-Linked Stack', sectionId: 'stack' },
+      { type: 'open-dossier', label: 'Open Career Twin Dossier', systemId: 'career-twin' },
+    ],
+  },
+  {
+    id: 'live-agents-fallback',
+    keywords: ['live agent', 'agent projects', 'two live', 'live'],
+    answerMarkdown: [
+      'Aditya has two live **LangGraph** applications in production, each pairing LLM reasoning with strict deterministic guardrails:',
+      '- **Agentic Career Twin:** Matches candidate evidence to role rubrics using local ONNX embeddings and mathematical calibration (**0.9515** Spearman correlation, **0.0%** hallucinated URLs, **54** tests).',
+      '- **Corporate Credit Due Diligence Agent:** Streams live underwriting telemetry from a paired FastAPI risk model and pauses high-risk borrowers for human sign-off—locking rejected cases with an immutable HTTP 409 guard (**19** tests + **11** evals).',
+    ].join('\n\n'),
+    actionChips: [
+      { type: 'open-dossier', label: 'Open Career Twin Dossier', systemId: 'career-twin' },
+      { type: 'open-dossier', label: 'Open Credit Agent Dossier', systemId: 'credit-due-diligence' },
+      { type: 'run-hitl-demo', label: 'Simulate High-Risk HITL Gate', mode: 'high-risk' },
+    ],
+  },
+  {
     id: 'career-twin-fallback',
     keywords: ['career twin', 'dag', '6-node', 'spearman', '0.9515', 'onnx', 'minilm', 'ahp', '54'],
     answerMarkdown: [
-      '**Agentic Career Twin** runs a deterministic **6-node LangGraph DAG** engineered to eliminate uncalibrated LLM scoring and URL hallucinations:',
-      '- **Local Retrieval & Calibration:** Combines `ONNX MiniLM-L6-v2` CPU embeddings with a continuous semantic ramp (`0.45–0.78`), a `4.5-yr` exponential skill half-life decay, and **AHP principal eigenvectors** (`CR < 0.10`), reaching **`0.9515` Spearman ρ** (`p = 2.28 × 10⁻⁵`).',
-      '- **Security & Grounding:** Enforces `0.0%` hallucinated URLs, fail-closed **HTTP `503`** on unresolvable offline roles, and **HS256 JWT + IDOR `403`** isolation—verified by **`54` passing tests**.',
+      '**Agentic Career Twin** is a live 6-node **LangGraph** evaluator built so scores stay calibrated and every cited link is real:',
+      '- **Local Retrieval & Scoring:** Combines CPU **ONNX MiniLM-L6-v2** retrieval, recency decay, and AHP eigenvector weights to hit **0.9515** Spearman rank correlation.',
+      '- **Production Guardrails:** Enforces **0.0%** hallucinated URLs, JWT session isolation, fail-closed HTTP 503 role checks, and **54** passing tests.',
     ].join('\n\n'),
     actionChips: [
       { type: 'open-dossier', label: 'Open Career Twin Dossier', systemId: 'career-twin' },
@@ -715,9 +746,9 @@ export const TWIN_FALLBACK_ENTRIES: TwinFallbackEntry[] = [
     id: 'credit-hitl-fallback',
     keywords: ['credit', 'hitl', 'memorysaver', '409', 'woe', 'lendingclub', '0.7109', 'sse', 'microservice'],
     answerMarkdown: [
-      'The **Corporate Credit Due Diligence Agent** and **Credit Risk Scoring API** operate as a paired microservice architecture:',
-      '- **LangGraph + HITL Workbench:** A 5-node graph (`extractor_node`, `scoring_node`, `route_after_scoring`, `human_review_node`, `synthesizer_node`) streams live Gemini SSE telemetry and halts high-risk borrowers at a **MemorySaver** checkpoint. Rejected applications lock permanently into an **HTTP `409 Conflict`** abort state (`19` offline tests + `11` trajectory evals).',
-      '- **Calibrated Scoring API:** Processes LendingClub (`2.26M -> 100k` stratified) through a Laplace-smoothed `WoEEncoder` + class-balanced `LogisticRegression(C=0.1)` achieving **`0.7109` ROC-AUC**, `0.436` test F1, and `68.37%` recall—chosen over Random Forest via a `0.07` generalization guardrail (`16` tests).',
+      'The **Corporate Credit Due Diligence Agent** and **Credit Risk Scoring API** split LLM orchestration from risk math across two FastAPI services:',
+      '- **Human-in-the-Loop Workbench:** Streams real-time **Google Gemini** progress over SSE, calls `/predict_json`, and pauses high-risk deals at a MemorySaver checkpoint (**19** tests + **11** trajectory evals).',
+      '- **Calibrated Scoring API:** Trains a Laplace-smoothed WoE Logistic Regression model on LendingClub loans (**0.7109** ROC-AUC, **68.37%** default recall, **16** tests).',
     ].join('\n\n'),
     actionChips: [
       { type: 'run-hitl-demo', label: 'Simulate High-Risk HITL Gate', mode: 'high-risk' },
@@ -727,24 +758,24 @@ export const TWIN_FALLBACK_ENTRIES: TwinFallbackEntry[] = [
   },
   {
     id: 'mlops-fallback',
-    keywords: ['paysim', 'fraud', '6.36m', 'mongodb', 'xgboost', '0.976', 'finbert', '87.81', 'docker', 's3', 'mlops'],
+    keywords: ['mlops', 'pipelines', 'deploy', 'paysim', 'fraud', '6.36m', 'mongodb', 'xgboost', '0.976', 'finbert', '87.81', 'docker', 's3'],
     answerMarkdown: [
-      'Both core MLOps pipelines prioritize memory discipline, drift detection, and lean deployment boundaries:',
-      '- **PaySim Fraud Detection (`16` tests):** Reduces a `6.36M`-row (`0.129%` fraud) raw ETL by **`96.73%` in memory** via server-side MongoDB `$sample`. Trains `XGBClassifier(scale_pos_weight=24)` to **`0.976` F1 / `98.97%` recall / `0.9992` ROC-AUC**, guarded by 2-sample KS drift checks and DVC + MLflow.',
-      '- **Financial Phrase Classifier (`12` tests):** Fine-tunes `ProsusAI/FinBERT` (`109.5M` params) on Colab T4 for **`87.81%` accuracy / `0.8384` macro F1**, then promotes artifacts via **AWS S3** into a lean CPU-only `python:3.12-slim` Docker container on Elastic Beanstalk.',
+      'Aditya builds reproducible, cost-aware MLOps pipelines tracked with **DVC**, **MLflow**, and **DagsHub** and deployed via **Docker** and **AWS**:',
+      '- **PaySim Fraud Detection Pipeline:** Cuts **6.36M**-row ETL memory by **96.73%** in MongoDB, trains XGBoost to **0.976** F1 and **98.97%** recall, and guards production batches with drift checks (**16** tests).',
+      '- **Financial Phrase Classifier:** Fine-tunes **ProsusAI/FinBERT** on GPU (**87.81%** accuracy, **0.8384** macro F1), syncs weights through AWS S3, and ships a lean CPU Docker image on Elastic Beanstalk (**12** tests).',
     ].join('\n\n'),
     actionChips: [
       { type: 'open-dossier', label: 'Inspect PaySim Fraud Dossier', systemId: 'paysim-fraud' },
-      { type: 'open-dossier', label: 'Inspect FinBERT Classifier Dossier', systemId: 'finbert-classifier' },
+      { type: 'open-dossier', label: 'Inspect FinBERT Dossier', systemId: 'finbert-classifier' },
     ],
   },
   {
     id: 'oss-fallback',
-    keywords: ['open source', 'oss', 'intel', 'openvino', 'vacanza', 'holidays', '4352', 'gettext', 'branch coverage'],
+    keywords: ['open source', 'open-source', 'oss', 'prs', 'merged', 'intel', 'openvino', 'vacanza', 'holidays', '4352'],
     answerMarkdown: [
-      'Aditya maintains verified upstream contributions with strict boundary validation and CI-grade test coverage:',
-      '- **Intel `openvinotoolkit/openvino.genai` (`PR #5133`):** Enforced strict `positive_integer >= 1` CLI boundary validation for `--num-samples` and authored standalone unit tests across `whowhatbench` and `model-checker` respecting sparse-checkout CI isolation.',
-      '- **`vacanza/holidays` (`PR #4352`):** Added Netherlands (`NL`) `UNOFFICIAL` holidays (`1966–2050`) across `5` GNU gettext `.po` locales (`en_US`, `fy`, `nl`, `th`, `uk`) and `4` JSON snapshots—passing `42` NL tests (`8,699` suite tests) at **`100.00%` statement and branch coverage** across `2` maintainer review rounds.',
+      'Aditya has two merged, maintainer-reviewed open-source pull requests:',
+      '- **Intel openvino.genai (PR #5133):** Added strict `--num-samples` positive-integer validation and standalone unit tests across `whowhatbench` and `model-checker` for sparse-checkout CI.',
+      '- **vacanza/holidays (PR #4352):** Shipped Netherlands unofficial holidays (1966–2050) across 5 gettext locales and 4 JSON snapshots with **100.00%** branch coverage across **42** NL tests (**8,699** suite total).',
     ].join('\n\n'),
     actionChips: [
       { type: 'scroll-section', label: 'Jump to Open Source Ledger', sectionId: 'open-source' },
@@ -757,12 +788,12 @@ export const TWIN_GENERAL_FALLBACK: TwinFallbackEntry = {
   id: 'general-fallback',
   keywords: [],
   answerMarkdown: [
-    '**Aditya Manoj Ranganekar** is an Applied AI, Agentic Systems & MLOps Engineer based in Pune, India (`B.Tech AI & Data Science`, VIIT Pune, `8.37` CGPA, Expected May 2027).',
-    'Core highlights across his production portfolio include the **Agentic Career Twin** (`0.9515` Spearman ρ, `54` tests), the **Paired Corporate Credit Agent <-> Risk API** (`MemorySaver` HITL gate + `0.7109` ROC-AUC), **PaySim Fraud** (`0.976` F1 across `6.36M` rows), **FinBERT** (`87.81%` accuracy in CPU Docker CD), and upstream PRs in **Intel OpenVINO GenAI** and **vacanza/holidays (`PR #4352`, `100.00%` branch coverage)**.',
+    '**Aditya Manoj Ranganekar** is an Applied AI, Agentic Systems, and MLOps Engineer in Pune, India (B.Tech AI & Data Science, VIIT Pune, **8.37** CGPA, Expected May 2027).',
+    'His work spans two live **LangGraph** apps (**Agentic Career Twin** at **0.9515** Spearman correlation and the **Corporate Credit Due Diligence Agent** with HITL checkpoints), production **PaySim Fraud** (**0.976** F1) and **FinBERT** (**87.81%** accuracy) pipelines, and merged PRs in **Intel OpenVINO GenAI** and **vacanza/holidays**.',
   ].join('\n\n'),
   actionChips: [
-    { type: 'open-dossier', label: 'Open Agentic Career Twin', systemId: 'career-twin' },
-    { type: 'run-hitl-demo', label: 'Simulate Credit HITL Gate', mode: 'high-risk' },
+    { type: 'open-dossier', label: 'Open Career Twin Dossier', systemId: 'career-twin' },
+    { type: 'run-hitl-demo', label: 'Simulate High-Risk HITL Gate', mode: 'high-risk' },
     { type: 'scroll-section', label: 'Jump to Open Source Ledger', sectionId: 'open-source' },
   ],
 };

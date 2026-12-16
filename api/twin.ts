@@ -49,7 +49,9 @@ Answer recruiter and engineering questions concisely, factually, and strictly us
 - Oracle Cloud Infrastructure Certified AI Foundations Associate, Agentic AI Certified Foundations Associate, HackerRank Advanced SQL.
 
 Formatting rules:
-- Keep answers crisp, structured, and technical (under 180 words unless asked for deeper comparison).
+- Write in clear, natural, conversational English (no dense jargon walls).
+- Keep answers short: either one tight paragraph or up to 3 concise bullets (under 140 words unless asked for a deep comparison).
+- Bold only project names and headline metrics (**Agentic Career Twin**, **0.9515**); do not wrap ordinary words or numbers in backticks—use backticks strictly for CLI flags (\`--num-samples\`), endpoints (\`/predict_json\`), or tool/file identifiers (\`whowhatbench\`).
 - Never invent metrics, URLs, or unlisted roles.
 - At the very end of your response, on a separate final line, append relevant UI action IDs in exact format ACTIONS:[id1,id2] choosing at most 3 from: career-twin, credit-due-diligence, credit-risk-api, paysim-fraud, finbert-classifier, hitl-demo, open-source, stack.`;
 
@@ -153,35 +155,79 @@ export async function POST(req: Request): Promise<Response> {
       parts: [{ text: msg.content.slice(0, 1200) }],
     }));
 
-  const geminiEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse&key=${encodeURIComponent(
-    apiKey
-  )}`;
+  const envModel = process.env.GEMINI_MODEL?.trim();
+  const defaultModels = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+  const candidateModels = Array.from(
+    new Set(envModel ? [envModel, ...defaultModels] : defaultModels)
+  );
 
-  let upstream: Response;
-  try {
-    upstream = await fetch(geminiEndpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        system_instruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
-        contents: [
-          ...boundedHistory,
-          { role: 'user', parts: [{ text: prompt }] },
-        ],
-        generationConfig: {
-          temperature: 0.25,
-          maxOutputTokens: 512,
+  const requestPayload = JSON.stringify({
+    systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+    contents: [
+      ...boundedHistory,
+      { role: 'user', parts: [{ text: prompt }] },
+    ],
+    generationConfig: {
+      temperature: 0.25,
+      maxOutputTokens: 512,
+    },
+  });
+
+  let upstream: Response | null = null;
+  let lastStatus = 502;
+  let hadNetworkError = false;
+
+  for (const model of candidateModels) {
+    const geminiEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+      model
+    )}:streamGenerateContent?alt=sse`;
+
+    try {
+      const upstreamRes = await fetch(geminiEndpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
         },
-      }),
-    });
-  } catch {
-    return jsonResponse({ error: 'Unable to reach Gemini inference upstream.' }, 502);
+        body: requestPayload,
+      });
+
+      if (upstreamRes.ok && upstreamRes.body) {
+        upstream = upstreamRes;
+        break;
+      }
+
+      lastStatus = upstreamRes.status;
+      const errText = await upstreamRes.text().catch(() => '');
+      console.error('[api/twin] upstream error', {
+        model,
+        status: upstreamRes.status,
+        detail: errText.slice(0, 300),
+      });
+
+      if (upstreamRes.status === 401 || upstreamRes.status === 403) {
+        break;
+      }
+    } catch (err) {
+      hadNetworkError = true;
+      console.error('[api/twin] upstream network error', {
+        model,
+        error: err instanceof Error ? err.message : String(err),
+      });
+    }
   }
 
-  if (!upstream.ok || !upstream.body) {
+  if (!upstream || !upstream.body) {
+    if (lastStatus === 429) {
+      return jsonResponse({ error: 'Upstream inference rate limit reached.' }, 429);
+    }
     return jsonResponse(
-      { error: `Upstream inference returned status ${upstream.status}.` },
-      upstream.status === 429 ? 429 : 502
+      {
+        error: hadNetworkError && lastStatus === 502
+          ? 'Unable to reach Gemini inference upstream.'
+          : 'Upstream inference request failed.',
+      },
+      502
     );
   }
 

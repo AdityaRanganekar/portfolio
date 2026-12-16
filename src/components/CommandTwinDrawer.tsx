@@ -42,25 +42,54 @@ const QUICK_JUMPS: Array<{ label: string; sectionId: string }> = [
   { label: 'Proof Stack', sectionId: 'stack' },
 ];
 
+function isTechnicalCodeToken(value: string): boolean {
+  return (
+    value.startsWith('--') ||
+    value.startsWith('/') ||
+    value.startsWith('$') ||
+    value.includes('_') ||
+    value.includes('()') ||
+    value.includes('.py') ||
+    value.includes('.po') ||
+    value.includes(':') ||
+    value === 'whowhatbench' ||
+    value === 'model-checker'
+  );
+}
+
+function renderCodeOrText(raw: string, keyPrefix: string) {
+  const parts = raw.split(/(`[^`]+`)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+      const inner = part.slice(1, -1);
+      if (isTechnicalCodeToken(inner)) {
+        return (
+          <code
+            key={`${keyPrefix}-${idx}`}
+            className="font-mono-telemetry text-[12.5px] font-medium text-[var(--text-primary)]"
+          >
+            {inner}
+          </code>
+        );
+      }
+      return <Fragment key={`${keyPrefix}-${idx}`}>{inner}</Fragment>;
+    }
+    return <Fragment key={`${keyPrefix}-${idx}`}>{part}</Fragment>;
+  });
+}
+
 function renderInlineFormatting(text: string) {
   const tokens = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
   return tokens.map((token, idx) => {
     if (token.startsWith('**') && token.endsWith('**') && token.length > 4) {
       return (
         <strong key={idx} className="font-semibold text-[var(--text-primary)]">
-          {token.slice(2, -2)}
+          {renderCodeOrText(token.slice(2, -2), `b-${idx}`)}
         </strong>
       );
     }
     if (token.startsWith('`') && token.endsWith('`') && token.length > 2) {
-      return (
-        <code
-          key={idx}
-          className="font-mono-telemetry text-[12px] px-1.5 py-0.5 rounded bg-[var(--bg-recessed)] border border-[var(--border-hairline)] text-[var(--text-primary)]"
-        >
-          {token.slice(1, -1)}
-        </code>
-      );
+      return renderCodeOrText(token, `c-${idx}`);
     }
     return <Fragment key={idx}>{token}</Fragment>;
   });
@@ -73,7 +102,9 @@ function TwinMarkdownBody({ content, isStreaming }: { content: string; isStreami
     <div className="editorial-prose max-w-[65ch] text-sm leading-relaxed text-[var(--text-secondary)] space-y-3">
       {blocks.map((block, bIdx) => {
         const lines = block.split('\n').filter((l) => l.trim().length > 0);
-        const isBulletList = lines.length > 0 && lines.every((l) => l.trimStart().startsWith('- '));
+        const isBulletList =
+          lines.length > 0 &&
+          lines.every((l) => l.trimStart().startsWith('- ') || l.trimStart().startsWith('* '));
 
         if (isBulletList) {
           return (
@@ -83,7 +114,7 @@ function TwinMarkdownBody({ content, isStreaming }: { content: string; isStreami
                   {renderInlineFormatting(line.trimStart().slice(2))}
                   {isStreaming && bIdx === blocks.length - 1 && lIdx === lines.length - 1 && (
                     <span
-                      className="inline-block w-[2px] h-4 bg-[var(--accent-active)] align-middle ml-1 animate-pulse"
+                      className="inline-block w-[2px] h-4 bg-[var(--accent-active)] align-middle ml-1"
                       aria-hidden="true"
                     />
                   )}
@@ -98,7 +129,7 @@ function TwinMarkdownBody({ content, isStreaming }: { content: string; isStreami
             {renderInlineFormatting(block)}
             {isStreaming && bIdx === blocks.length - 1 && (
               <span
-                className="inline-block w-[2px] h-4 bg-[var(--accent-active)] align-middle ml-1 animate-pulse"
+                className="inline-block w-[2px] h-4 bg-[var(--accent-active)] align-middle ml-1"
                 aria-hidden="true"
               />
             )}
@@ -108,7 +139,7 @@ function TwinMarkdownBody({ content, isStreaming }: { content: string; isStreami
       {isStreaming && content.trim().length === 0 && (
         <span className="inline-flex items-center gap-2 font-mono-telemetry text-xs text-[var(--text-muted)]">
           <span
-            className="inline-block w-[2px] h-4 bg-[var(--accent-active)] animate-pulse"
+            className="inline-block w-[2px] h-4 bg-[var(--accent-active)]"
             aria-hidden="true"
           />
           <span>Streaming from /api/twin...</span>

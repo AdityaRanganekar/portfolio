@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Database,
@@ -6,7 +6,6 @@ import {
   GitBranch,
   Layers,
   Play,
-  ShieldCheck,
 } from 'lucide-react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { PROJECTS } from '../data/portfolio';
@@ -38,6 +37,13 @@ function PipelineCard({
   onOpenVideo: (id: SystemId) => void;
 }) {
   const shouldReduceMotion = useReducedMotion();
+  const [thumbQuality, setThumbQuality] = useState<'maxresdefault' | 'hqdefault'>(
+    'maxresdefault'
+  );
+  const [thumbFailed, setThumbFailed] = useState(false);
+
+  const youtubeId = project.links.youtubeId;
+  const primaryMetrics = project.headlineMetrics.slice(0, 2);
 
   return (
     <motion.article // slop-ignore
@@ -55,157 +61,133 @@ function PipelineCard({
           ? { duration: 0 }
           : { duration: 0.45, delay: index * 0.06, ease: [0.16, 1, 0.3, 1] }
       }
-      className={`rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 flex flex-col justify-between gap-6 ${
-        isPairedMicroservice ? 'lg:col-span-2' : ''
-      }`}
+      className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 flex flex-col justify-between gap-5"
     >
-      <div className="space-y-5">
-        {/* Top Metadata Row */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono-telemetry text-xs px-2.5 py-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-recessed)] text-[var(--text-primary)]">
+      <div className="space-y-4">
+        {/* 16:9 YouTube Thumbnail Cover */}
+        {youtubeId && (
+          <button
+            type="button"
+            onClick={() => onOpenVideo(project.id)}
+            aria-label={`Watch ${project.title} walkthrough video`}
+            className="group relative block w-full aspect-video overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-recessed)] cursor-pointer text-left"
+          >
+            {!thumbFailed ? (
+              <img
+                src={`https://i.ytimg.com/vi/${youtubeId}/${thumbQuality}.jpg`}
+                alt={`${project.title} video walkthrough cover`}
+                loading="lazy"
+                onError={() => {
+                  if (thumbQuality === 'maxresdefault') {
+                    setThumbQuality('hqdefault');
+                  } else {
+                    setThumbFailed(true);
+                  }
+                }}
+                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+              />
+            ) : (
+              <div className="h-full w-full flex items-center justify-center font-mono-telemetry text-xs text-[var(--text-muted)]">
+                VIDEO WALKTHROUGH · {project.indexLabel}
+              </div>
+            )}
+
+            <div className="absolute inset-0 bg-black/20 group-hover:bg-black/30 transition-colors" />
+
+            <span className="absolute bottom-3 left-3 min-h-[44px] sm:min-h-[36px] px-3.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-2 shadow-md">
+              <Play
+                size={13}
+                strokeWidth={1.5}
+                className="text-[var(--accent-active)]"
+                aria-hidden="true"
+              />
+              <span>Watch Walkthrough</span>
+            </span>
+          </button>
+        )}
+
+        {/* Header & Single Summary Sentence */}
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono-telemetry text-[11px] px-2.5 py-0.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-recessed)] text-[var(--text-primary)]">
               {project.indexLabel}
             </span>
+
             {isPairedMicroservice ? (
               <span
-                className="font-mono-telemetry text-[11px] px-2.5 py-1 rounded-lg border text-[var(--accent-active)] inline-flex items-center gap-1.5"
+                className="font-mono-telemetry text-[11px] px-2.5 py-0.5 rounded-md border text-[var(--accent-active)] inline-flex items-center gap-1.5"
                 style={{
-                  backgroundColor: 'color-mix(in srgb, var(--accent-active) 10%, transparent)',
-                  borderColor: 'color-mix(in srgb, var(--accent-active) 30%, transparent)',
+                  backgroundColor:
+                    'color-mix(in srgb, var(--accent-active) 10%, transparent)',
+                  borderColor:
+                    'color-mix(in srgb, var(--accent-active) 30%, transparent)',
                 }}
               >
-                <Layers size={12} strokeWidth={1.5} aria-hidden="true" />
-                <span>PAIRED DOWNSTREAM API · 02A -&gt; 02B</span>
+                <Layers size={11} strokeWidth={1.5} aria-hidden="true" />
+                <span>PAIRED API · 02A -&gt; 02B</span>
               </span>
             ) : (
-              <span className="font-mono-telemetry text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-                MLOPS PIPELINE
+              <span className="font-mono-telemetry text-[11px] text-[var(--text-muted)]">
+                {project.testSummary.count}
               </span>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            {project.statusTags.map((tag) => (
-              <span
-                key={tag}
-                className="font-mono-telemetry text-[11px] px-2 py-0.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-recessed)] text-[var(--text-secondary)]"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* Title & Architecture Summary */}
-        <div className={isPairedMicroservice ? 'grid grid-cols-1 lg:grid-cols-12 gap-5 items-start' : 'space-y-3'}>
-          <div className={isPairedMicroservice ? 'lg:col-span-6 space-y-2' : 'space-y-2'}>
-            <motion.h3 // slop-ignore
-              // slop-ignore
-              layoutId={
-                isPairedMicroservice || shouldReduceMotion
-                  ? undefined
-                  : `dossier-title-${project.id}`
-              } // slop-ignore
-              className="text-xl sm:text-2xl font-semibold tracking-[-0.025em] text-[var(--text-primary)]"
-            >
-              {project.title}
-            </motion.h3>
-            <p className="text-sm font-medium text-[var(--text-secondary)]">
-              {project.tagline}
-            </p>
-            <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed pt-1">
-              {project.overview.architectureSummary}
-            </p>
-            {isPairedMicroservice && (
-              <div className="pt-1">
-                <button
-                  type="button"
-                  onClick={() => onOpenDossier('credit-due-diligence')}
-                  className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-recessed)] hover:border-[var(--border-strong)] font-mono-telemetry text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <span>Upstream Caller: 02A Corporate Credit Due Diligence Agent</span>
-                  <ArrowUpRight size={13} strokeWidth={1.5} aria-hidden="true" />
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Verified Telemetry Grid */}
-          <div
-            className={
-              isPairedMicroservice
-                ? 'lg:col-span-6 grid grid-cols-2 gap-3'
-                : 'grid grid-cols-2 gap-3'
-            }
+          <motion.h3 // slop-ignore
+            // slop-ignore
+            layoutId={
+              isPairedMicroservice || shouldReduceMotion
+                ? undefined
+                : `dossier-title-${project.id}`
+            } // slop-ignore
+            className="text-lg sm:text-xl font-semibold tracking-[-0.025em] text-[var(--text-primary)]"
           >
-            {project.headlineMetrics.map((metric) => (
-              <div
-                key={metric.label}
-                className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-3.5 py-3"
-              >
-                <p className="font-mono-telemetry text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-                  {metric.label}
-                </p>
-                <p
-                  className={`mt-1 font-mono-telemetry text-lg sm:text-xl font-semibold tabular-nums slashed-zero ${
-                    TONE_VALUE_CLASS[metric.tone ?? 'neutral']
-                  }`}
-                >
-                  {metric.value}
-                </p>
-                {metric.detail && (
-                  <p className="mt-0.5 text-[11px] text-[var(--text-secondary)] truncate">
-                    {metric.detail}
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
+            {project.title}
+          </motion.h3>
+
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+            {project.tagline}
+          </p>
         </div>
 
-        {/* Highlights & Stack Tags */}
-        <div className="space-y-3 pt-1 border-t border-[var(--border-hairline)]">
-          <ul className="space-y-1.5 pt-2">
-            {project.overview.keyHighlights.slice(0, 2).map((highlight) => (
-              <li
-                key={highlight}
-                className="flex items-start gap-2.5 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed"
+        {/* 2 Key JetBrains Mono Metrics */}
+        <div className="grid grid-cols-2 gap-3">
+          {primaryMetrics.map((metric) => (
+            <div
+              key={metric.label}
+              className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-3.5 py-3"
+            >
+              <p className="font-mono-telemetry text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                {metric.label}
+              </p>
+              <p
+                className={`mt-1 font-mono-telemetry text-lg font-semibold tabular-nums slashed-zero ${
+                  TONE_VALUE_CLASS[metric.tone ?? 'neutral']
+                }`}
               >
-                <ShieldCheck
-                  size={15}
-                  strokeWidth={1.5}
-                  className="mt-0.5 shrink-0 text-[var(--accent-live)]"
-                  aria-hidden="true"
-                />
-                <span>{highlight}</span>
-              </li>
-            ))}
-          </ul>
-
-          <div className="flex flex-wrap gap-1.5 pt-1">
-            {project.deepEngineering.stackTags.map((tag) => (
-              <span
-                key={tag}
-                className="font-mono-telemetry text-[11px] px-2.5 py-1 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-recessed)] text-[var(--text-secondary)]"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
+                {metric.value}
+              </p>
+              {metric.detail && (
+                <p className="mt-0.5 text-[11px] text-[var(--text-secondary)] truncate">
+                  {metric.detail}
+                </p>
+              )}
+            </div>
+          ))}
         </div>
       </div>
 
       {/* Action Bar */}
-      <div className="pt-4 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-3">
+      <div className="pt-4 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          {project.links.youtubeId && (
+          {youtubeId && (
             <button
               type="button"
               onClick={() => onOpenVideo(project.id)}
-              className="min-h-[44px] px-4 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-recessed)] hover:bg-[var(--bg-canvas)] text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-2 transition-colors cursor-pointer"
+              className="min-h-[44px] px-3.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-recessed)] hover:bg-[var(--bg-canvas)] text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Play
-                size={14}
+                size={13}
                 strokeWidth={1.5}
                 className="text-[var(--accent-active)]"
                 aria-hidden="true"
@@ -214,29 +196,29 @@ function PipelineCard({
             </button>
           )}
 
-          {project.links.dagshubUrl && (
-            <a
-              href={project.links.dagshubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="min-h-[44px] px-3.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-recessed)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5 transition-colors"
-            >
-              <Database size={14} strokeWidth={1.5} aria-hidden="true" />
-              <span>DagsHub</span>
-              <ArrowUpRight size={13} strokeWidth={1.5} aria-hidden="true" />
-            </a>
-          )}
-
           {project.links.repoUrl && (
             <a
               href={project.links.repoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[44px] px-3.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-recessed)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5 transition-colors"
+              className="min-h-[44px] px-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-recessed)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5 transition-colors"
             >
-              <GitBranch size={14} strokeWidth={1.5} aria-hidden="true" />
+              <GitBranch size={13} strokeWidth={1.5} aria-hidden="true" />
               <span>GitHub</span>
-              <ArrowUpRight size={13} strokeWidth={1.5} aria-hidden="true" />
+              <ArrowUpRight size={12} strokeWidth={1.5} aria-hidden="true" />
+            </a>
+          )}
+
+          {project.links.dagshubUrl && (
+            <a
+              href={project.links.dagshubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[44px] px-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-recessed)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5 transition-colors"
+            >
+              <Database size={13} strokeWidth={1.5} aria-hidden="true" />
+              <span>DagsHub</span>
+              <ArrowUpRight size={12} strokeWidth={1.5} aria-hidden="true" />
             </a>
           )}
         </div>
@@ -244,9 +226,9 @@ function PipelineCard({
         <button
           type="button"
           onClick={() => onOpenDossier(project.id)}
-          className="min-h-[44px] px-4 rounded-xl bg-[var(--text-primary)] text-[var(--bg-canvas)] hover:opacity-90 text-xs font-semibold inline-flex items-center gap-2 transition-opacity cursor-pointer"
+          className="min-h-[44px] px-4 rounded-xl bg-[var(--text-primary)] text-[var(--bg-canvas)] hover:opacity-90 text-xs font-semibold inline-flex items-center gap-1.5 transition-opacity cursor-pointer"
         >
-          <FileCode2 size={14} strokeWidth={1.5} aria-hidden="true" />
+          <FileCode2 size={13} strokeWidth={1.5} aria-hidden="true" />
           <span>Inspect Dossier</span>
         </button>
       </div>
@@ -275,7 +257,7 @@ export function PipelinesSection({
   const finbert = PROJECTS.find((p) => p.id === 'finbert-classifier');
   const creditRiskApi = PROJECTS.find((p) => p.id === 'credit-risk-api');
 
-  const corePipelines = [paysim, finbert].filter(
+  const pipelineCards = [paysim, finbert, creditRiskApi].filter(
     (p): p is ProjectDossier => Boolean(p)
   );
 
@@ -294,7 +276,7 @@ export function PipelinesSection({
             Production ETL, Drift Guardrails &amp; Calibrated Inference
           </h2>
           <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
-            Reproducible DVC + MLflow pipelines and decoupled Docker inference microservices backed by verified test suites and architecture walkthroughs.
+            Reproducible DVC + MLflow pipelines and decoupled inference microservices—watch each architecture walkthrough or open the full engineering dossier.
           </p>
         </div>
 
@@ -305,27 +287,18 @@ export function PipelinesSection({
 
       <motion.div
         style={shouldReduceMotion ? undefined : { clipPath: clipPathMask }}
-        className="grid grid-cols-1 lg:grid-cols-2 gap-6"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
       >
-        {corePipelines.map((project, idx) => (
+        {pipelineCards.map((project, idx) => (
           <PipelineCard
             key={project.id}
             project={project}
             index={idx}
+            isPairedMicroservice={project.id === 'credit-risk-api'}
             onOpenDossier={onOpenDossier}
             onOpenVideo={onOpenVideo}
           />
         ))}
-
-        {creditRiskApi && (
-          <PipelineCard
-            project={creditRiskApi}
-            index={2}
-            isPairedMicroservice
-            onOpenDossier={onOpenDossier}
-            onOpenVideo={onOpenVideo}
-          />
-        )}
       </motion.div>
     </section>
   );
