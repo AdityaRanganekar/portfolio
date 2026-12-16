@@ -226,6 +226,36 @@ export function useTwinChat() {
         let buffer = '';
         let accumulated = '';
 
+        const processSseLine = (rawLine: string) => {
+          const line = rawLine.trim();
+          if (!line.startsWith('data:')) return;
+          const payload = line.slice(5).trim();
+          if (!payload || payload === '[DONE]') return;
+
+          try {
+            const parsed = JSON.parse(payload) as { text?: string; error?: string };
+            if (parsed.text) {
+              accumulated += parsed.text;
+              const { cleanText, actionChips } = parseActionsFromText(accumulated);
+              setMessages((prev) =>
+                prev.map((msg) =>
+                  msg.id === assistantMsgId
+                    ? {
+                        ...msg,
+                        content: cleanText,
+                        actionChips,
+                        sourceMode: 'live',
+                        isStreaming: true,
+                      }
+                    : msg
+                )
+              );
+            }
+          } catch {
+            // Ignore non-JSON frames.
+          }
+        };
+
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
@@ -235,33 +265,14 @@ export function useTwinChat() {
           buffer = lines.pop() ?? '';
 
           for (const rawLine of lines) {
-            const line = rawLine.trim();
-            if (!line.startsWith('data:')) continue;
-            const payload = line.slice(5).trim();
-            if (!payload || payload === '[DONE]') continue;
+            processSseLine(rawLine);
+          }
+        }
 
-            try {
-              const parsed = JSON.parse(payload) as { text?: string; error?: string };
-              if (parsed.text) {
-                accumulated += parsed.text;
-                const { cleanText, actionChips } = parseActionsFromText(accumulated);
-                setMessages((prev) =>
-                  prev.map((msg) =>
-                    msg.id === assistantMsgId
-                      ? {
-                          ...msg,
-                          content: cleanText,
-                          actionChips,
-                          sourceMode: 'live',
-                          isStreaming: true,
-                        }
-                      : msg
-                  )
-                );
-              }
-            } catch {
-              // Ignore non-JSON frames.
-            }
+        buffer += decoder.decode();
+        if (buffer.trim().length > 0) {
+          for (const rawLine of buffer.split('\n')) {
+            processSseLine(rawLine);
           }
         }
 

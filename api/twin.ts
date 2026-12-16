@@ -169,7 +169,7 @@ export async function POST(req: Request): Promise<Response> {
     ],
     generationConfig: {
       temperature: 0.25,
-      maxOutputTokens: 512,
+      maxOutputTokens: 1024,
     },
   });
 
@@ -239,6 +239,31 @@ export async function POST(req: Request): Promise<Response> {
       const reader = upstream.body!.getReader();
       let buffer = '';
 
+      const processSseLine = (rawLine: string) => {
+        const line = rawLine.trim();
+        if (!line.startsWith('data:')) return;
+        const dataPayload = line.slice(5).trim();
+        if (!dataPayload || dataPayload === '[DONE]') return;
+
+        try {
+          const parsed = JSON.parse(dataPayload) as {
+            candidates?: Array<{
+              content?: { parts?: Array<{ text?: string }> };
+            }>;
+          };
+          const chunkText = parsed.candidates?.[0]?.content?.parts
+            ?.map((part) => (typeof part.text === 'string' ? part.text : ''))
+            .join('');
+          if (chunkText) {
+            controller.enqueue(
+              encoder.encode(`data: ${JSON.stringify({ text: chunkText })}\n\n`)
+            );
+          }
+        } catch {
+          // Ignore partial non-JSON SSE control frames.
+        }
+      };
+
       try {
         while (true) {
           const { done, value } = await reader.read();
@@ -249,28 +274,17 @@ export async function POST(req: Request): Promise<Response> {
           buffer = lines.pop() ?? '';
 
           for (const rawLine of lines) {
-            const line = rawLine.trim();
-            if (!line.startsWith('data:')) continue;
-            const dataPayload = line.slice(5).trim();
-            if (!dataPayload || dataPayload === '[DONE]') continue;
-
-            try {
-              const parsed = JSON.parse(dataPayload) as {
-                candidates?: Array<{
-                  content?: { parts?: Array<{ text?: string }> };
-                }>;
-              };
-              const chunkText = parsed.candidates?.[0]?.content?.parts?.[0]?.text;
-              if (chunkText) {
-                controller.enqueue(
-                  encoder.encode(`data: ${JSON.stringify({ text: chunkText })}\n\n`)
-                );
-              }
-            } catch {
-              // Ignore partial non-JSON SSE control frames.
-            }
+            processSseLine(rawLine);
           }
         }
+
+        buffer += decoder.decode();
+        if (buffer.trim().length > 0) {
+          for (const rawLine of buffer.split('\n')) {
+            processSseLine(rawLine);
+          }
+        }
+
         controller.enqueue(encoder.encode('data: [DONE]\n\n'));
       } catch {
         controller.enqueue(

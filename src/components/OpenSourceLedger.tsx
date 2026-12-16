@@ -81,19 +81,19 @@ export function OpenSourceLedger({ focusedContributionId }: OpenSourceLedgerProp
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
         <div className="space-y-2 max-w-3xl">
           <p className="font-mono-telemetry text-xs uppercase tracking-wider text-[var(--text-muted)]">
-            04 · UPSTREAM OPEN SOURCE LEDGER
+            03 · Open Source
           </p>
           <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-[var(--text-primary)]">
-            Maintainer-Reviewed Upstream Contributions
+            Merged Upstream Contributions
           </h2>
           <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
-            Merged pull requests with strict CLI boundary validation, localization coverage, and CI-verified test matrices.
+            Maintainer-reviewed pull requests to Intel OpenVINO and Vacanza Holidays.
           </p>
         </div>
 
         <div className="font-mono-telemetry text-xs text-[var(--accent-live)] inline-flex items-center gap-2 shrink-0">
           <GitMerge size={14} strokeWidth={1.5} aria-hidden="true" />
-          <span>{OPEN_SOURCE_LEDGER.length} UPSTREAM PRS MERGED</span>
+          <span>{OPEN_SOURCE_LEDGER.length} merged upstream PRs</span>
         </div>
       </div>
 
@@ -222,7 +222,7 @@ export function OpenSourceLedger({ focusedContributionId }: OpenSourceLedgerProp
                               {metric.label}
                             </p>
                             {metric.detail && (
-                              <p className="text-[11px] text-[var(--text-secondary)] truncate">
+                              <p className="text-[11px] leading-snug text-[var(--text-secondary)]">
                                 {metric.detail}
                               </p>
                             )}

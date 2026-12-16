@@ -4,12 +4,9 @@ import {
   Activity,
   Compass,
   CornerDownLeft,
-  Database,
   Layers,
-  Moon,
   RotateCcw,
   Square,
-  Sun,
   Terminal,
   Trash2,
   X,
@@ -31,16 +28,9 @@ interface CommandTwinDrawerProps {
   onRetryLast: () => void;
   onClearHistory: () => void;
   onExecuteAction: (chip: TwinActionChip) => void;
-  theme: Theme;
-  onToggleTheme: () => void;
+  theme?: Theme;
+  onToggleTheme?: () => void;
 }
-
-const QUICK_JUMPS: Array<{ label: string; sectionId: string }> = [
-  { label: 'Systems', sectionId: 'systems' },
-  { label: 'Pipelines', sectionId: 'pipelines' },
-  { label: 'Open Source', sectionId: 'open-source' },
-  { label: 'Proof Stack', sectionId: 'stack' },
-];
 
 function isTechnicalCodeToken(value: string): boolean {
   return (
@@ -142,7 +132,7 @@ function TwinMarkdownBody({ content, isStreaming }: { content: string; isStreami
             className="inline-block w-[2px] h-4 bg-[var(--accent-active)]"
             aria-hidden="true"
           />
-          <span>Streaming from /api/twin...</span>
+          <span>Thinking...</span>
         </span>
       )}
     </div>
@@ -161,8 +151,6 @@ export function CommandTwinDrawer({
   onRetryLast,
   onClearHistory,
   onExecuteAction,
-  theme,
-  onToggleTheme,
 }: CommandTwinDrawerProps) {
   const [input, setInput] = useState('');
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -196,108 +184,101 @@ export function CommandTwinDrawer({
     onSendMessage(prompt);
   };
 
+  const isLocalMode = statusMode === 'fallback' || statusMode === 'rate-limited';
+
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55 dark:bg-black/75 backdrop-blur-md" />
         <Dialog.Content
           aria-describedby="twin-drawer-desc"
-          className="fixed left-1/2 top-[6dvh] sm:top-[10dvh] z-50 w-[calc(100%-1.5rem)] max-w-2xl -translate-x-1/2 max-h-[82dvh] rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-2xl flex flex-col overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-active)]"
+          className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-1.5rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 h-[min(620px,84dvh)] rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-2xl flex flex-col overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-active)]"
         >
-          <div className="sr-only">
-            <Dialog.Title>Ask Aditya's Career Twin</Dialog.Title>
-            <Dialog.Description id="twin-drawer-desc">
-              Query Aditya Manoj Ranganekar's verified engineering dossiers, benchmarks, and open-source contributions.
-            </Dialog.Description>
-          </div>
+          <Dialog.Description id="twin-drawer-desc" className="sr-only">
+            Chat with Aditya Ranganekar&apos;s AI Twin about his projects, tech stack, and merged open-source pull requests.
+          </Dialog.Description>
 
-          <form
-            onSubmit={handleSubmit}
-            className="flex items-center gap-2.5 px-4 py-3 border-b border-[var(--border-hairline)] bg-[var(--bg-recessed)]"
-          >
-            <Terminal
-              size={16}
-              strokeWidth={1.75}
-              className="text-[var(--text-muted)] shrink-0"
-              aria-hidden="true"
-            />
-            <label htmlFor="twin-command-input" className="sr-only">
-              Ask Aditya's Career Twin
-            </label>
-            <input
-              ref={inputRef}
-              id="twin-command-input"
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              maxLength={MAX_TWIN_PROMPT_CHARS}
-              placeholder="Ask about LangGraph DAGs, Credit HITL, PaySim, or OSS PRs..."
-              className="flex-1 min-w-0 min-h-[44px] sm:min-h-[36px] bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-active)] rounded-md px-1"
-            />
+          {/* Pinned Top Header */}
+          <header className="px-4 py-3 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] flex items-center justify-between gap-3 shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Terminal
+                size={16}
+                strokeWidth={1.75}
+                className="text-[var(--text-secondary)] shrink-0"
+                aria-hidden="true"
+              />
+              <Dialog.Title className="text-sm font-semibold tracking-[-0.01em] text-[var(--text-primary)] truncate">
+                Aditya&apos;s AI Twin
+              </Dialog.Title>
+              <span
+                className={`font-mono-telemetry text-[11px] px-2 py-0.5 rounded-full border shrink-0 ${
+                  isLocalMode
+                    ? 'border-[var(--border-strong)] bg-[var(--bg-recessed)] text-[var(--text-secondary)]'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-recessed)] text-[var(--accent-live)]'
+                }`}
+              >
+                {isLocalMode ? 'Local Mode' : 'Live'}
+              </span>
+            </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
-              {isStreaming ? (
+              {messages.length > 0 && (
                 <button
                   type="button"
-                  onClick={onStopStreaming}
-                  className="min-h-[44px] sm:min-h-[36px] px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] text-xs font-medium text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                  onClick={onClearHistory}
+                  className="min-h-[44px] sm:min-h-[34px] px-2.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-recessed)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                 >
-                  <Square size={12} strokeWidth={1.75} aria-hidden="true" />
-                  <span>Stop</span>
-                </button>
-              ) : (
-                <button
-                  type="submit"
-                  disabled={input.trim().length === 0}
-                  aria-label="Send prompt"
-                  className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] px-2.5 rounded-lg bg-[var(--text-primary)] text-[var(--bg-canvas)] disabled:opacity-35 disabled:cursor-not-allowed inline-flex items-center justify-center cursor-pointer transition-opacity"
-                >
-                  <CornerDownLeft size={14} strokeWidth={1.75} aria-hidden="true" />
+                  <Trash2 size={12} strokeWidth={1.75} aria-hidden="true" />
+                  <span>Clear</span>
                 </button>
               )}
 
               <Dialog.Close asChild>
                 <button
                   type="button"
-                  aria-label="Close command drawer"
-                  className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center justify-center cursor-pointer transition-colors"
+                  aria-label="Close chat modal"
+                  className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-recessed)] hover:border-[var(--border-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center justify-center cursor-pointer transition-colors"
                 >
                   <X size={15} strokeWidth={1.75} aria-hidden="true" />
                 </button>
               </Dialog.Close>
             </div>
-          </form>
+          </header>
 
-          {(statusMode === 'fallback' || statusMode === 'rate-limited') && statusNotice && (
-            <div className="px-4 py-2.5 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-recessed)] font-mono-telemetry text-[11px] text-[var(--text-primary)]">
-                  <Database size={11} strokeWidth={1.75} aria-hidden="true" />
-                  <span>Local Dossier Mode</span>
-                </span>
-                <span>{statusNotice}</span>
-              </div>
+          {isLocalMode && statusNotice && (
+            <div className="px-4 py-2 border-b border-[var(--border-hairline)] bg-[var(--bg-recessed)] flex flex-wrap items-center justify-between gap-2 shrink-0">
+              <span className="text-xs text-[var(--text-secondary)]">{statusNotice}</span>
               <button
                 type="button"
                 onClick={onRetryLast}
                 disabled={isStreaming}
-                className="min-h-[44px] sm:min-h-[32px] px-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-recessed)] hover:bg-[var(--bg-surface-hover)] text-xs font-medium text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                className="min-h-[44px] sm:min-h-[30px] px-2.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 <RotateCcw size={12} strokeWidth={1.75} aria-hidden="true" />
-                <span>Retry Live Twin</span>
+                <span>Retry</span>
               </button>
             </div>
           )}
 
+          {/* Middle Conversation Area */}
           <div
-            className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-5"
+            className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5"
             aria-live="polite"
           >
             {messages.length === 0 ? (
-              <div className="space-y-6">
-                <div className="space-y-2.5">
-                  <p className="font-mono-telemetry text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-                    Recruiter Starter Prompts
+              <div className="min-h-full flex flex-col justify-between gap-6">
+                <div className="pt-2 space-y-1.5">
+                  <p className="text-base font-medium text-[var(--text-primary)]">
+                    Ask anything about my projects, stack, or open-source work.
+                  </p>
+                  <p className="text-xs text-[var(--text-muted)]">
+                    Responses are grounded in my project dossiers, benchmarks, and merged PRs.
+                  </p>
+                </div>
+
+                <div className="space-y-2 mt-auto">
+                  <p className="font-mono-telemetry text-[11px] text-[var(--text-muted)]">
+                    Suggested questions
                   </p>
                   <div className="grid gap-2">
                     {TWIN_STARTER_PROMPTS.map((prompt) => (
@@ -312,107 +293,70 @@ export function CommandTwinDrawer({
                     ))}
                   </div>
                 </div>
-
-                <div className="space-y-2.5 pt-2 border-t border-[var(--border-hairline)]">
-                  <p className="font-mono-telemetry text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-                    Quick Navigation &amp; Controls
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {QUICK_JUMPS.map((jump) => (
-                      <button
-                        key={jump.sectionId}
-                        type="button"
-                        onClick={() =>
-                          onExecuteAction({
-                            type: 'scroll-section',
-                            label: jump.label,
-                            sectionId: jump.sectionId,
-                          })
-                        }
-                        className="min-h-[44px] sm:min-h-[38px] px-3 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-                      >
-                        <Compass size={13} strokeWidth={1.75} aria-hidden="true" />
-                        <span>{jump.label}</span>
-                      </button>
-                    ))}
-                    <button
-                      type="button"
-                      onClick={onToggleTheme}
-                      className="min-h-[44px] sm:min-h-[38px] px-3 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-                    >
-                      {theme === 'dark' ? (
-                        <Sun size={13} strokeWidth={1.75} aria-hidden="true" />
-                      ) : (
-                        <Moon size={13} strokeWidth={1.75} aria-hidden="true" />
-                      )}
-                      <span>Switch to {theme === 'dark' ? 'Light' : 'Dark'}</span>
-                    </button>
-                  </div>
-                </div>
               </div>
             ) : (
-              <div className="space-y-5">
+              <div className="space-y-4">
                 {messages.map((msg) => (
-                  <div key={msg.id} className="space-y-2.5">
+                  <div key={msg.id}>
                     {msg.role === 'user' ? (
                       <div className="flex justify-end">
-                        <div className="max-w-[85%] px-3.5 py-2.5 rounded-xl bg-[var(--bg-recessed)] border border-[var(--border-hairline)] text-sm text-[var(--text-primary)]">
+                        <div className="max-w-[82%] px-3.5 py-2.5 rounded-2xl rounded-br-sm bg-[var(--text-primary)] text-[var(--bg-canvas)] text-sm leading-relaxed">
                           {msg.content}
                         </div>
                       </div>
                     ) : (
-                      <div className="space-y-3 p-3.5 sm:p-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono-telemetry text-[11px] text-[var(--text-muted)]">
-                            {msg.sourceMode === 'fallback'
-                              ? 'GROUNDED LOCAL DOSSIER'
-                              : 'CAREER TWIN · GEMINI FLASH'}
-                          </span>
-                          {msg.isStreaming && (
-                            <span className="font-mono-telemetry text-[11px] text-[var(--accent-active)]">
-                              LIVE STREAM
+                      <div className="flex justify-start">
+                        <div className="max-w-[92%] space-y-3 p-3.5 sm:p-4 rounded-2xl rounded-bl-sm border border-[var(--border-hairline)] bg-[var(--bg-recessed)]">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono-telemetry text-[11px] text-[var(--text-muted)]">
+                              {msg.sourceMode === 'fallback' ? 'Local Mode' : 'AI Twin'}
                             </span>
+                            {msg.isStreaming && (
+                              <span className="font-mono-telemetry text-[11px] text-[var(--accent-active)]">
+                                Streaming
+                              </span>
+                            )}
+                          </div>
+
+                          <TwinMarkdownBody content={msg.content} isStreaming={msg.isStreaming} />
+
+                          {!msg.isStreaming && msg.actionChips.length > 0 && (
+                            <div className="flex flex-wrap gap-2 pt-2 border-t border-[var(--border-hairline)]">
+                              {msg.actionChips.map((chip) => (
+                                <button
+                                  key={`${msg.id}-${chip.label}`}
+                                  type="button"
+                                  onClick={() => onExecuteAction(chip)}
+                                  className="min-h-[44px] sm:min-h-[34px] px-3 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:border-[var(--accent-active)] text-xs font-medium text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                                >
+                                  {chip.type === 'run-hitl-demo' ? (
+                                    <Activity
+                                      size={13}
+                                      strokeWidth={1.75}
+                                      className="text-[var(--accent-hitl)]"
+                                      aria-hidden="true"
+                                    />
+                                  ) : chip.type === 'open-dossier' ? (
+                                    <Layers
+                                      size={13}
+                                      strokeWidth={1.75}
+                                      className="text-[var(--accent-active)]"
+                                      aria-hidden="true"
+                                    />
+                                  ) : (
+                                    <Compass
+                                      size={13}
+                                      strokeWidth={1.75}
+                                      className="text-[var(--text-secondary)]"
+                                      aria-hidden="true"
+                                    />
+                                  )}
+                                  <span>{chip.label}</span>
+                                </button>
+                              ))}
+                            </div>
                           )}
                         </div>
-
-                        <TwinMarkdownBody content={msg.content} isStreaming={msg.isStreaming} />
-
-                        {!msg.isStreaming && msg.actionChips.length > 0 && (
-                          <div className="flex flex-wrap gap-2 pt-2 border-t border-[var(--border-hairline)]">
-                            {msg.actionChips.map((chip) => (
-                              <button
-                                key={`${msg.id}-${chip.label}`}
-                                type="button"
-                                onClick={() => onExecuteAction(chip)}
-                                className="min-h-[44px] sm:min-h-[36px] px-3 rounded-full border border-[var(--border-strong)] bg-[var(--bg-recessed)] hover:border-[var(--accent-active)] text-xs font-medium text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-                              >
-                                {chip.type === 'run-hitl-demo' ? (
-                                  <Activity
-                                    size={13}
-                                    strokeWidth={1.75}
-                                    className="text-[var(--accent-hitl)]"
-                                    aria-hidden="true"
-                                  />
-                                ) : chip.type === 'open-dossier' ? (
-                                  <Layers
-                                    size={13}
-                                    strokeWidth={1.75}
-                                    className="text-[var(--accent-active)]"
-                                    aria-hidden="true"
-                                  />
-                                ) : (
-                                  <Compass
-                                    size={13}
-                                    strokeWidth={1.75}
-                                    className="text-[var(--text-secondary)]"
-                                    aria-hidden="true"
-                                  />
-                                )}
-                                <span>{chip.label}</span>
-                              </button>
-                            ))}
-                          </div>
-                        )}
                       </div>
                     )}
                   </div>
@@ -422,22 +366,56 @@ export function CommandTwinDrawer({
             )}
           </div>
 
-          <div className="px-4 py-2.5 border-t border-[var(--border-hairline)] bg-[var(--bg-recessed)] flex items-center justify-between gap-3">
-            <span className="font-mono-telemetry text-[11px] text-[var(--text-muted)]">
-              {input.length}/{MAX_TWIN_PROMPT_CHARS} chars · Esc to close
-            </span>
+          {/* Pinned Bottom Composer */}
+          <form
+            onSubmit={handleSubmit}
+            className="border-t border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-4 py-3 space-y-2 shrink-0"
+          >
+            <div className="flex items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1 focus-within:border-[var(--accent-active)] transition-colors">
+              <label htmlFor="twin-command-input" className="sr-only">
+                Message Aditya&apos;s AI Twin
+              </label>
+              <input
+                ref={inputRef}
+                id="twin-command-input"
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                maxLength={MAX_TWIN_PROMPT_CHARS}
+                placeholder="Ask about LangGraph, Credit HITL, PaySim, or OSS PRs..."
+                className="flex-1 min-w-0 min-h-[44px] sm:min-h-[38px] bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-active)] rounded-md px-1"
+              />
 
-            {messages.length > 0 && (
-              <button
-                type="button"
-                onClick={onClearHistory}
-                className="min-h-[44px] sm:min-h-[32px] px-2.5 rounded-lg text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-              >
-                <Trash2 size={12} strokeWidth={1.75} aria-hidden="true" />
-                <span>Clear</span>
-              </button>
-            )}
-          </div>
+              {isStreaming ? (
+                <button
+                  type="button"
+                  onClick={onStopStreaming}
+                  className="min-h-[44px] sm:min-h-[34px] px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-recessed)] hover:bg-[var(--bg-surface-hover)] text-xs font-medium text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
+                >
+                  <Square size={12} strokeWidth={1.75} aria-hidden="true" />
+                  <span>Stop</span>
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  disabled={input.trim().length === 0}
+                  aria-label="Send message"
+                  className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] px-2.5 rounded-lg bg-[var(--text-primary)] text-[var(--bg-canvas)] disabled:opacity-35 disabled:cursor-not-allowed inline-flex items-center justify-center cursor-pointer transition-opacity shrink-0"
+                >
+                  <CornerDownLeft size={14} strokeWidth={1.75} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center justify-between gap-3 px-0.5">
+              <span className="font-mono-telemetry text-[11px] text-[var(--text-muted)]">
+                Esc to close
+              </span>
+              <span className="font-mono-telemetry text-[11px] tabular-nums text-[var(--text-muted)]">
+                {input.length}/{MAX_TWIN_PROMPT_CHARS}
+              </span>
+            </div>
+          </form>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

@@ -98,7 +98,7 @@ function PipelineCard({
               <Play
                 size={13}
                 strokeWidth={1.5}
-                className="text-[var(--accent-active)]"
+                className="text-[var(--text-primary)]"
                 aria-hidden="true"
               />
               <span>Watch Walkthrough</span>
@@ -168,7 +168,7 @@ function PipelineCard({
                 {metric.value}
               </p>
               {metric.detail && (
-                <p className="mt-0.5 text-[11px] text-[var(--text-secondary)] truncate">
+                <p className="mt-0.5 text-[11px] leading-snug text-[var(--text-secondary)]">
                   {metric.detail}
                 </p>
               )}
@@ -179,29 +179,13 @@ function PipelineCard({
 
       {/* Action Bar */}
       <div className="pt-4 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          {youtubeId && (
-            <button
-              type="button"
-              onClick={() => onOpenVideo(project.id)}
-              className="min-h-[44px] px-3.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-recessed)] hover:bg-[var(--bg-canvas)] text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <Play
-                size={13}
-                strokeWidth={1.5}
-                className="text-[var(--accent-active)]"
-                aria-hidden="true"
-              />
-              <span>Watch Walkthrough</span>
-            </button>
-          )}
-
+        <div className="flex items-center gap-2">
           {project.links.repoUrl && (
             <a
               href={project.links.repoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[44px] px-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-recessed)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5 transition-colors"
+              className="min-h-[44px] px-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-recessed)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1 transition-colors whitespace-nowrap"
             >
               <GitBranch size={13} strokeWidth={1.5} aria-hidden="true" />
               <span>GitHub</span>
@@ -214,7 +198,7 @@ function PipelineCard({
               href={project.links.dagshubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[44px] px-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-recessed)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5 transition-colors"
+              className="min-h-[44px] px-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-recessed)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1 transition-colors whitespace-nowrap"
             >
               <Database size={13} strokeWidth={1.5} aria-hidden="true" />
               <span>DagsHub</span>
@@ -226,7 +210,7 @@ function PipelineCard({
         <button
           type="button"
           onClick={() => onOpenDossier(project.id)}
-          className="min-h-[44px] px-4 rounded-xl bg-[var(--text-primary)] text-[var(--bg-canvas)] hover:opacity-90 text-xs font-semibold inline-flex items-center gap-1.5 transition-opacity cursor-pointer"
+          className="min-h-[44px] px-3 rounded-xl bg-[var(--text-primary)] text-[var(--bg-canvas)] hover:opacity-90 text-xs font-semibold inline-flex items-center gap-1.5 transition-opacity cursor-pointer whitespace-nowrap"
         >
           <FileCode2 size={13} strokeWidth={1.5} aria-hidden="true" />
           <span>Inspect Dossier</span>
@@ -270,18 +254,18 @@ export function PipelinesSection({
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
         <div className="space-y-2 max-w-3xl">
           <p className="font-mono-telemetry text-xs uppercase tracking-wider text-[var(--text-muted)]">
-            03 · CORE MLOPS PIPELINES &amp; RISK MICROSERVICE
+            02 · MLOps &amp; ML
           </p>
           <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-[var(--text-primary)]">
-            Production ETL, Drift Guardrails &amp; Calibrated Inference
+            End-to-End ML Pipelines
           </h2>
           <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
-            Reproducible DVC + MLflow pipelines and decoupled inference microservices—watch each architecture walkthrough or open the full engineering dossier.
+            Containerized training and inference systems with video walkthroughs.
           </p>
         </div>
 
         <div className="font-mono-telemetry text-xs text-[var(--text-muted)] shrink-0">
-          44 VERIFIED PIPELINE TESTS · DAGSHUB TRACKED
+          44 pipeline tests · DagsHub tracked
         </div>
       </div>
 

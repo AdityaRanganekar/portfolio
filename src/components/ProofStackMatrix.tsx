@@ -95,13 +95,13 @@ export function ProofStackMatrix({
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
         <div className="space-y-2 max-w-3xl">
           <p className="font-mono-telemetry text-xs uppercase tracking-wider text-[var(--text-muted)]">
-            05 · PROOF-LINKED CAPABILITY MATRIX
+            04 · Tech Stack
           </p>
           <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-[var(--text-primary)]">
-            Every Capability Tied to a Verifiable Artifact
+            Tools &amp; Production Proof
           </h2>
           <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
-            Zero arbitrary skill meters. Select any capability pill to highlight its proving systems and open the corresponding dossier or merged PR.
+            Select any technology to see the projects and PRs where I shipped it.
           </p>
         </div>
 
@@ -130,7 +130,7 @@ export function ProofStackMatrix({
                   {category.title}
                 </h3>
                 <span className="font-mono-telemetry text-[11px] text-[var(--text-muted)]">
-                  {category.skills.length} SKILLS
+                  {category.skills.length} tools
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
@@ -201,7 +201,7 @@ export function ProofStackMatrix({
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="font-mono-telemetry text-[11px] uppercase tracking-wider text-[var(--accent-active)] inline-flex items-center gap-1.5">
                 <CheckCircle2 size={13} strokeWidth={1.5} aria-hidden="true" />
-                <span>ACTIVE CAPABILITY PROOF</span>
+                <span>Selected Stack</span>
               </span>
               <span className="text-sm sm:text-base font-semibold text-[var(--text-primary)]">
                 {activeSkill.name}
@@ -224,7 +224,7 @@ export function ProofStackMatrix({
               aria-hidden="true"
             />
             <span>
-              Select any capability pill above to highlight its linked systems and PRs, or open any artifact directly below.
+              Select any technology above to highlight its linked projects and PRs, or open any item below.
             </span>
           </div>
         )}

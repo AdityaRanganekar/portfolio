@@ -127,18 +127,17 @@ export function LiveSystemsSection({
         transition={{ duration: shouldReduceMotion ? 0 : 0.5, ease: [0.16, 1, 0.3, 1] }}
         className="flex flex-col md:flex-row md:items-end justify-between gap-6"
       >
-        <div className="space-y-3 max-w-3xl">
+        <div className="space-y-2 max-w-3xl">
           <span className="font-mono-telemetry text-xs uppercase tracking-wider text-[var(--text-muted)] block">
-            Flagship Live Architectures · Interactive Telemetry
+            01 · Featured Work
           </span>
           <h2 className="text-[clamp(1.875rem,3.5vw,3rem)] font-semibold tracking-[-0.035em] leading-[1.05] text-[var(--text-primary)]">
-            Deployed Agentic Graphs &amp; Paired Risk Microservices
+            Live Agent Systems
           </h2>
+          <p className="editorial-prose text-sm sm:text-base text-[var(--text-secondary)]">
+            Deployed multi-agent apps you can try live or simulate below.
+          </p>
         </div>
-        <p className="editorial-prose text-sm sm:text-[15px] text-[var(--text-secondary)] max-w-[46ch]">
-          Inspect live LangGraph routing, test Human-in-the-Loop checkpoints, or expand any
-          system into its full architectural dossier.
-        </p>
       </motion.div>
 
       {/* Flagship System 1: Agentic Career Twin */}

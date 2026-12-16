@@ -13,10 +13,14 @@ import type {
 
 export const OWNER_PROFILE = {
   name: 'Aditya Manoj Ranganekar',
+  displayName: 'Aditya Ranganekar',
   shortMark: 'AMR',
-  role: 'Applied AI, Agentic Systems & MLOps Engineer',
+  role: 'Applied AI, Agentic Systems & MLOps',
+  focus: 'Applied AI / Backend / MLOps',
   location: 'Pune, India',
-  availability: 'Targeting Applied AI, Agentic Systems & MLOps Engineering Roles',
+  availability: 'Open to Applied AI, Backend & MLOps roles',
+  bio: 'Final-year AI & Data Science engineer at VIIT Pune. I design multi-agent LangGraph workflows, train domain-specific ML models, and ship them end-to-end with FastAPI, Docker, and AWS.',
+  quickStats: '2 Live Agents · 3 MLOps Systems · 2 Merged OSS PRs',
   email: 'aditya.m.ranganekar@gmail.com',
   githubUrl: 'https://github.com/AdityaRanganekar',
   linkedinUrl: 'https://www.linkedin.com/in/aditya-ranganekar',
@@ -202,7 +206,7 @@ export const PROJECTS: ProjectDossier[] = [
     isLive: false,
     statusTags: ['PAIRED API', '0.7109 AUC', '16 TESTS', 'VIDEO'],
     headlineMetrics: [
-      { label: 'Test ROC-AUC', value: '0.7109', detail: '100k stratified LendingClub', tone: 'cobalt' },
+      { label: 'Test ROC-AUC', value: '0.7109', detail: '100k LendingClub', tone: 'cobalt' },
       { label: 'Default Recall', value: '68.37%', detail: 'Class-balanced C=0.1', tone: 'neutral' },
       { label: 'Test F1 Score', value: '0.436', detail: 'Outperforms RF generalization', tone: 'neutral' },
       { label: 'Verified Suite', value: '16 tests', detail: 'WoE + API contract suite', tone: 'emerald' },
@@ -268,7 +272,7 @@ export const PROJECTS: ProjectDossier[] = [
     isLive: false,
     statusTags: ['6.36M ROWS', '0.976 F1', '16 TESTS', 'VIDEO'],
     headlineMetrics: [
-      { label: 'Test F1 / Recall', value: '0.976', detail: '98.97% fraud recall', tone: 'emerald' },
+      { label: 'Test F1 / Recall', value: '0.976', detail: '98.97% recall', tone: 'emerald' },
       { label: 'ROC-AUC', value: '0.9992', detail: 'scale_pos_weight=24', tone: 'neutral' },
       { label: 'Memory Reduction', value: '96.73%', detail: 'MongoDB $sample ETL', tone: 'cobalt' },
       { label: 'Verified Suite', value: '16 tests', detail: 'ETL + KS drift + model', tone: 'emerald' },
@@ -335,7 +339,7 @@ export const PROJECTS: ProjectDossier[] = [
     statusTags: ['87.81% ACC', 'FINBERT', '12 TESTS', 'VIDEO'],
     headlineMetrics: [
       { label: 'Test Accuracy', value: '87.81%', detail: '0.8384 macro F1', tone: 'emerald' },
-      { label: 'Parameters', value: '109.5M', detail: 'ProsusAI/FinBERT 3-epoch', tone: 'neutral' },
+      { label: 'Parameters', value: '109.5M', detail: 'ProsusAI/FinBERT', tone: 'neutral' },
       { label: 'Runtime Image', value: 'CPU Slim', detail: 'python:3.12-slim -> EB', tone: 'cobalt' },
       { label: 'Verified Suite', value: '12 tests', detail: 'Inference + S3 artifact sync', tone: 'emerald' },
     ],
