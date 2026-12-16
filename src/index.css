@@ -168,7 +168,17 @@
 }
 
 .dock-beam-spinner {
-  animation: dock-beam-spin 3.5s linear infinite;
+  width: 650px;
+  height: 650px;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 260deg,
+    rgba(37, 99, 235, 0.25) 295deg,
+    #2563eb 335deg,
+    #60a5fa 352deg,
+    transparent 360deg
+  );
+  animation: dock-beam-spin 3.8s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -178,7 +188,8 @@
 
   .dock-beam-spinner {
     animation: none;
-    opacity: 0.35;
+    background: rgba(37, 99, 235, 0.35);
+    transform: translate(-50%, -50%);
   }
 
   *,

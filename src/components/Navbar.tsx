@@ -297,13 +297,11 @@ export function Navbar({
           transition={dockTransition}
           className={`max-w-full ${showDock ? 'pointer-events-auto' : 'pointer-events-none'}`}
         >
-          <div className="relative inline-flex rounded-full p-[1.5px] overflow-hidden bg-[var(--border-hairline)] shadow-[0_8px_28px_-6px_rgba(37,99,235,0.28)] max-w-full sm:max-w-lg w-full sm:w-auto">
+          <div className="relative inline-flex rounded-full p-[1.5px] overflow-hidden bg-[var(--border-hairline)] shadow-[0_8px_28px_-6px_rgba(37,99,235,0.22)] max-w-full sm:max-w-lg w-full sm:w-auto">
             <span
               aria-hidden="true"
-              className="dock-beam-spinner pointer-events-none absolute left-1/2 top-1/2 h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2"
-            >
-              <span className="block w-1/2 h-[96px] ml-[50%] mt-[232px] bg-[#2563EB] blur-[4px]" />
-            </span>
+              className="dock-beam-spinner pointer-events-none absolute left-1/2 top-1/2"
+            />
 
             <button
               type="button"

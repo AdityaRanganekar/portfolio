@@ -691,7 +691,7 @@ export const CERTIFICATIONS: CertificationRecord[] = [
     issuer: 'Oracle',
     badgeLabel: 'Verified Credential',
     credentialUrl:
-      'https://catalog-education.oracle.com/ords/certview/sharebadge?id=E128107A3B2E9D73A35122FD73A375157BBAA0B5D7EF2CEB36BEACE2731449208',
+      'https://catalog-education.oracle.com/ords/certview/sharebadge?id=E128107A3B2E9D7035122FD73A375157BBAA0B5D7EF2CEB36BEACE2731449208',
   },
   {
     name: 'HackerRank Advanced SQL',
