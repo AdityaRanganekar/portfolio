@@ -297,49 +297,38 @@ export function Navbar({
           transition={dockTransition}
           className={`max-w-full ${showDock ? 'pointer-events-auto' : 'pointer-events-none'}`}
         >
-          <button
-            type="button"
-            onClick={onOpenTwin}
-            tabIndex={showDock ? 0 : -1}
-            aria-hidden={!showDock}
-            className="relative min-h-[50px] sm:min-h-[56px] px-5 sm:px-6 py-2.5 sm:py-3.5 rounded-full bg-[var(--bg-surface)] command-dock-glow inline-flex items-center gap-3.5 text-sm sm:text-[15px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer max-w-full sm:max-w-lg w-full sm:w-auto"
-          >
-            <svg
+          <div className="relative inline-flex rounded-full p-[1.5px] overflow-hidden bg-[var(--border-hairline)] shadow-[0_8px_28px_-6px_rgba(37,99,235,0.28)] max-w-full sm:max-w-lg w-full sm:w-auto">
+            <span
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-[1px] h-[calc(100%+2px)] w-[calc(100%+2px)] overflow-visible"
+              className="dock-beam-spinner pointer-events-none absolute left-1/2 top-1/2 h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2"
             >
-              <rect
-                x="1"
-                y="1"
-                width="calc(100% - 2px)"
-                height="calc(100% - 2px)"
-                rx="999"
-                ry="999"
-                fill="none"
-                stroke="#2563EB"
-                strokeWidth="2"
-                pathLength="100"
-                strokeDasharray="18 82"
-                strokeLinecap="round"
-                className="dock-beam-rect"
+              <span className="block w-1/2 h-[96px] ml-[50%] mt-[232px] bg-[#2563EB] blur-[4px]" />
+            </span>
+
+            <button
+              type="button"
+              onClick={onOpenTwin}
+              tabIndex={showDock ? 0 : -1}
+              aria-hidden={!showDock}
+              className="relative z-10 min-h-[50px] sm:min-h-[56px] px-5 sm:px-6 py-2.5 sm:py-3.5 rounded-full bg-[var(--bg-surface)] inline-flex items-center justify-between sm:justify-start gap-3.5 text-sm sm:text-[15px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer w-full sm:w-auto"
+            >
+              <Terminal
+                size={16}
+                strokeWidth={1.75}
+                className="text-[var(--accent-active)] shrink-0"
+                aria-hidden="true"
               />
-            </svg>
-            <Terminal
-              size={16}
-              strokeWidth={1.75}
-              className="text-[var(--accent-active)] shrink-0"
-              aria-hidden="true"
-            />
-            <span className="sm:hidden font-medium text-[var(--text-primary)] whitespace-nowrap">
-              Ask AI Twin
-            </span>
-            <span className="hidden sm:inline truncate max-w-[360px]">
-              {DOCK_HINTS[activeSection]}
-            </span>
-            <kbd className="font-mono-telemetry text-[11px] text-[var(--text-muted)] px-2 py-0.5 rounded-md bg-[var(--bg-recessed)] border border-[var(--border-hairline)] shrink-0">
-              ⌘K
-            </kbd>
-          </button>
+              <span className="sm:hidden font-medium text-[var(--text-primary)] whitespace-nowrap">
+                Ask AI Twin
+              </span>
+              <span className="hidden sm:inline truncate max-w-[360px]">
+                {DOCK_HINTS[activeSection]}
+              </span>
+              <kbd className="font-mono-telemetry text-[11px] text-[var(--text-muted)] px-2 py-0.5 rounded-md bg-[var(--bg-recessed)] border border-[var(--border-hairline)] shrink-0">
+                ⌘K
+              </kbd>
+            </button>
+          </div>
         </motion.div>
       </div>
     </>
