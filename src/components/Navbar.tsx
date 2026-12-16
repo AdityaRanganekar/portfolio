@@ -37,6 +37,7 @@ const DOCK_HINTS: Record<SectionId, string> = {
 };
 
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
+const DOCK_EASE = [0.22, 1, 0.36, 1] as const;
 
 export function Navbar({
   theme,
@@ -113,18 +114,20 @@ export function Navbar({
   const themeLabel = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
 
   const dockAnimate = shouldReduceMotion
-    ? { opacity: showDock ? 1 : 0, y: 0, scale: 1 }
+    ? { opacity: showDock ? 1 : 0, y: 0, scaleX: 1, scaleY: 1 }
     : isTwinOpen
-      ? { opacity: 0, y: -32, scale: 1.08 }
+      ? { opacity: 0, y: -18, scaleX: 1.18, scaleY: 1.12 }
       : isOtherModalOpen
-        ? { opacity: 0, y: 16, scale: 0.98 }
-        : { opacity: 1, y: 0, scale: 1 };
+        ? { opacity: 0, y: 16, scaleX: 0.98, scaleY: 0.98 }
+        : { opacity: 1, y: 0, scaleX: 1, scaleY: 1 };
 
   const dockTransition = shouldReduceMotion
     ? { duration: 0.15 }
     : isTwinOpen
-      ? { duration: 0.22, ease: EASE_OUT }
-      : { duration: 0.24, ease: EASE_OUT };
+      ? { duration: 0.2, ease: DOCK_EASE }
+      : isOtherModalOpen
+        ? { duration: 0.18, ease: DOCK_EASE }
+        : { duration: 0.24, delay: 0.12, ease: DOCK_EASE };
 
   return (
     <>
@@ -272,18 +275,19 @@ export function Navbar({
             })}
           </nav>
         </div>
-
-        <div className="mt-4 pt-4 border-t border-[var(--border-hairline)]">
-          <a
-            href={OWNER_PROFILE.cvPath}
-            download
-            className="min-h-[44px] w-full px-4 rounded-full bg-[var(--text-primary)] text-[var(--bg-canvas)] hover:opacity-90 text-[13px] font-semibold inline-flex items-center justify-center gap-2 transition-opacity whitespace-nowrap"
-          >
-            <Download size={14} strokeWidth={1.75} aria-hidden="true" />
-            <span>Download Resume</span>
-          </a>
-        </div>
       </aside>
+
+      {/* Desktop Bottom-Left Fixed Resume Anchor */}
+      <div className="fixed bottom-6 left-7 z-40 hidden lg:inline-flex w-52">
+        <a
+          href={OWNER_PROFILE.cvPath}
+          download
+          className="min-h-[44px] w-full px-4 rounded-full bg-[var(--text-primary)] text-[var(--bg-canvas)] hover:opacity-90 text-[13px] font-semibold inline-flex items-center justify-center gap-2 transition-opacity whitespace-nowrap"
+        >
+          <Download size={14} strokeWidth={1.75} aria-hidden="true" />
+          <span>Download Resume</span>
+        </a>
+      </div>
 
       {/* Always-On Context-Aware Bottom-Center Command Dock */}
       <div className="fixed bottom-5 inset-x-0 z-40 flex justify-center px-4 pointer-events-none">

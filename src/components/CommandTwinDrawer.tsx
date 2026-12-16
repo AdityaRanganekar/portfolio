@@ -86,38 +86,119 @@ function renderInlineFormatting(text: string) {
   });
 }
 
+const THINKING_PHRASES = [
+  'Scanning project dossiers',
+  'Verifying benchmarks',
+  'Synthesizing response',
+] as const;
+
 function ThinkingIndicator() {
   const shouldReduceMotion = useReducedMotion();
+  const [phraseIndex, setPhraseIndex] = useState(0);
+
+  useEffect(() => {
+    if (shouldReduceMotion) return;
+    const interval = window.setInterval(() => {
+      setPhraseIndex((prev) => (prev + 1) % THINKING_PHRASES.length);
+    }, 950);
+    return () => window.clearInterval(interval);
+  }, [shouldReduceMotion]);
+
+  if (shouldReduceMotion) {
+    return (
+      <div
+        className="inline-flex items-center py-0.5 text-[var(--text-muted)]"
+        role="status"
+        aria-label="Synthesizing response"
+      >
+        <span className="font-mono-telemetry text-xs">Synthesizing response...</span>
+      </div>
+    );
+  }
+
+  const currentPhrase = THINKING_PHRASES[phraseIndex];
 
   return (
-    <div
-      className="inline-flex items-center gap-2.5 py-0.5 text-[var(--text-muted)]"
-      role="status"
-      aria-label="Generating response"
-    >
-      <span className="font-mono-telemetry text-xs">Thinking</span>
-      <span className="inline-flex items-center gap-1" aria-hidden="true">
-        {[0, 1, 2].map((idx) =>
-          shouldReduceMotion ? (
-            <span
-              key={idx}
-              className="h-1.5 w-1.5 rounded-full bg-[var(--text-muted)] opacity-70"
-            />
-          ) : (
+    <div className="space-y-2 py-0.5" role="status" aria-label={currentPhrase}>
+      <div className="flex items-center gap-2.5">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 18 18"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="shrink-0"
+          aria-hidden="true"
+        >
+          <motion.path
+            d="M3.5 9L13.5 4.5"
+            stroke="var(--accent-active)"
+            strokeWidth="1.25"
+            strokeLinecap="round"
+            animate={{ opacity: [0.2, 0.85, 0.2] }}
+            transition={{ duration: 1.4, repeat: Infinity, delay: 0.1, ease: 'easeInOut' }}
+          />
+          <motion.path
+            d="M3.5 9L13.5 13.5"
+            stroke="var(--accent-active)"
+            strokeWidth="1.25"
+            strokeLinecap="round"
+            animate={{ opacity: [0.2, 0.85, 0.2] }}
+            transition={{ duration: 1.4, repeat: Infinity, delay: 0.45, ease: 'easeInOut' }}
+          />
+          <motion.circle
+            cx="3.5"
+            cy="9"
+            r="2"
+            fill="var(--accent-active)"
+            animate={{ opacity: [0.4, 1, 0.4], scale: [0.85, 1.15, 0.85] }}
+            transition={{ duration: 1.4, repeat: Infinity, delay: 0, ease: 'easeInOut' }}
+          />
+          <motion.circle
+            cx="13.5"
+            cy="4.5"
+            r="2"
+            fill="var(--accent-active)"
+            animate={{ opacity: [0.4, 1, 0.4], scale: [0.85, 1.15, 0.85] }}
+            transition={{ duration: 1.4, repeat: Infinity, delay: 0.3, ease: 'easeInOut' }}
+          />
+          <motion.circle
+            cx="13.5"
+            cy="13.5"
+            r="2"
+            fill="var(--accent-active)"
+            animate={{ opacity: [0.4, 1, 0.4], scale: [0.85, 1.15, 0.85] }}
+            transition={{ duration: 1.4, repeat: Infinity, delay: 0.6, ease: 'easeInOut' }}
+          />
+        </svg>
+
+        <div className="h-5 overflow-hidden flex items-center">
+          <AnimatePresence mode="wait">
             <motion.span
-              key={idx}
-              className="h-1.5 w-1.5 rounded-full bg-[var(--text-muted)]"
-              animate={{ opacity: [0.3, 1, 0.3], y: [0, -2, 0] }}
-              transition={{
-                duration: 1.05,
-                repeat: Infinity,
-                delay: idx * 0.16,
-                ease: 'easeInOut',
-              }}
-            />
-          )
-        )}
-      </span>
+              key={currentPhrase}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="font-mono-telemetry text-xs text-[var(--text-secondary)] whitespace-nowrap"
+            >
+              {currentPhrase}
+            </motion.span>
+          </AnimatePresence>
+        </div>
+      </div>
+
+      <div
+        className="relative w-44 h-[1.5px] rounded-full bg-[var(--border-hairline)] overflow-hidden"
+        aria-hidden="true"
+      >
+        <motion.span
+          className="block h-full w-14 rounded-full bg-[var(--accent-active)]"
+          initial={{ x: -56 }}
+          animate={{ x: 176 }}
+          transition={{ duration: 1.25, repeat: Infinity, ease: 'easeInOut' }}
+        />
+      </div>
     </div>
   );
 }
@@ -219,6 +300,13 @@ export function CommandTwinDrawer({
   const shouldReduceMotion = useReducedMotion();
   const isLocalMode = statusMode === 'fallback' || statusMode === 'rate-limited';
 
+  const sectionInitial = shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 };
+  const sectionAnimate = shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 };
+  const sectionExit = { opacity: 0 };
+  const sectionTransition = shouldReduceMotion
+    ? { duration: 0.15 }
+    : { duration: 0.28, delay: 0.12, ease: [0.16, 1, 0.3, 1] as const };
+
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <AnimatePresence>
@@ -246,23 +334,38 @@ export function CommandTwinDrawer({
                 <motion.div
                   initial={
                     shouldReduceMotion
-                      ? { opacity: 0 }
-                      : { opacity: 0, y: 120, scale: 0.84 }
+                      ? { opacity: 0, clipPath: 'none' }
+                      : {
+                          opacity: 0,
+                          y: 110,
+                          scale: 0.9,
+                          clipPath: 'inset(78% 18% 0% 18% round 999px)',
+                        }
                   }
                   animate={
                     shouldReduceMotion
-                      ? { opacity: 1 }
-                      : { opacity: 1, y: 0, scale: 1 }
+                      ? { opacity: 1, clipPath: 'none' }
+                      : {
+                          opacity: 1,
+                          y: 0,
+                          scale: 1,
+                          clipPath: 'inset(0% 0% 0% 0% round 16px)',
+                        }
                   }
                   exit={
                     shouldReduceMotion
-                      ? { opacity: 0 }
-                      : { opacity: 0, y: 84, scale: 0.88 }
+                      ? { opacity: 0, clipPath: 'none' }
+                      : {
+                          opacity: 0,
+                          y: 95,
+                          scale: 0.92,
+                          clipPath: 'inset(78% 18% 0% 18% round 999px)',
+                        }
                   }
                   transition={
                     shouldReduceMotion
                       ? { duration: 0.15 }
-                      : { type: 'spring', stiffness: 320, damping: 27, mass: 0.82 }
+                      : { duration: 0.42, ease: [0.16, 1, 0.3, 1] }
                   }
                   className="w-full h-[min(620px,84dvh)] origin-bottom rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-2xl flex flex-col overflow-hidden"
                 >
@@ -271,7 +374,13 @@ export function CommandTwinDrawer({
                   </Dialog.Description>
 
           {/* Pinned Top Header */}
-          <header className="px-4 py-3 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] flex items-center justify-between gap-3 shrink-0">
+          <motion.header
+            initial={sectionInitial}
+            animate={sectionAnimate}
+            exit={sectionExit}
+            transition={sectionTransition}
+            className="px-4 py-3 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] flex items-center justify-between gap-3 shrink-0"
+          >
             <div className="flex items-center gap-2.5 min-w-0">
               <Terminal
                 size={16}
@@ -315,7 +424,7 @@ export function CommandTwinDrawer({
                 </button>
               </Dialog.Close>
             </div>
-          </header>
+          </motion.header>
 
           {isLocalMode && statusNotice && (
             <div className="px-4 py-2 border-b border-[var(--border-hairline)] bg-[var(--bg-recessed)] flex flex-wrap items-center justify-between gap-2 shrink-0">
@@ -338,13 +447,10 @@ export function CommandTwinDrawer({
             aria-live="polite"
           >
             <motion.div
-              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
-              animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-              transition={
-                shouldReduceMotion
-                  ? { duration: 0.15 }
-                  : { duration: 0.24, delay: 0.08, ease: [0.16, 1, 0.3, 1] }
-              }
+              initial={sectionInitial}
+              animate={sectionAnimate}
+              exit={sectionExit}
+              transition={sectionTransition}
               className="min-h-full flex flex-col"
             >
             {messages.length === 0 ? (
@@ -450,11 +556,15 @@ export function CommandTwinDrawer({
           </div>
 
           {/* Pinned Bottom Composer */}
-          <form
+          <motion.form
+            initial={sectionInitial}
+            animate={sectionAnimate}
+            exit={sectionExit}
+            transition={sectionTransition}
             onSubmit={handleSubmit}
-            className="border-t border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-4 py-3 space-y-2 shrink-0"
+            className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3 space-y-2 shrink-0"
           >
-            <div className="flex items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1 focus-within:border-[var(--accent-active)] transition-colors">
+            <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-recessed)] px-3.5 py-2 flex items-center gap-2 transition-colors focus-within:border-[var(--accent-active)] focus-within:ring-2 focus-within:ring-[var(--accent-active)]/20">
               <label htmlFor="twin-command-input" className="sr-only">
                 Message Aditya&apos;s AI Twin
               </label>
@@ -466,14 +576,14 @@ export function CommandTwinDrawer({
                 onChange={(e) => setInput(e.target.value)}
                 maxLength={MAX_TWIN_PROMPT_CHARS}
                 placeholder="Ask about LangGraph, Credit HITL, PaySim, or OSS PRs..."
-                className="flex-1 min-w-0 min-h-[44px] sm:min-h-[38px] bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-active)] rounded-md px-1"
+                className="twin-composer-input flex-1 min-w-0 min-h-[44px] sm:min-h-[36px] bg-transparent border-0 shadow-none text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
               />
 
               {isStreaming ? (
                 <button
                   type="button"
                   onClick={onStopStreaming}
-                  className="min-h-[44px] sm:min-h-[34px] px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-recessed)] hover:bg-[var(--bg-surface-hover)] text-xs font-medium text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
+                  className="min-h-[44px] sm:min-h-[34px] px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] text-xs font-medium text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
                 >
                   <Square size={12} strokeWidth={1.75} aria-hidden="true" />
                   <span>Stop</span>
@@ -498,7 +608,7 @@ export function CommandTwinDrawer({
                 {input.length}/{MAX_TWIN_PROMPT_CHARS}
               </span>
             </div>
-          </form>
+          </motion.form>
                 </motion.div>
               </Dialog.Content>
             </div>

@@ -116,6 +116,14 @@
     outline: 2px solid var(--accent-active);
     outline-offset: 2px;
   }
+
+  .twin-composer-input,
+  .twin-composer-input:focus,
+  .twin-composer-input:focus-visible {
+    border: 0;
+    outline: none;
+    box-shadow: none;
+  }
 }
 
 .font-display-tight {
