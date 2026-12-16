@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { Check, Copy, Download, Mail } from 'lucide-react';
+import { Mail } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import {
   GitHubIcon,
@@ -46,31 +45,6 @@ const PROFILE_LINKS = [
 
 export function Hero() {
   const shouldReduceMotion = useReducedMotion();
-  const [copiedEmail, setCopiedEmail] = useState(false);
-
-  useEffect(() => {
-    if (!copiedEmail) return;
-    const timer = window.setTimeout(() => setCopiedEmail(false), 2000);
-    return () => window.clearTimeout(timer);
-  }, [copiedEmail]);
-
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(OWNER_PROFILE.email);
-      setCopiedEmail(true);
-    } catch {
-      const textarea = document.createElement('textarea');
-      textarea.value = OWNER_PROFILE.email;
-      textarea.setAttribute('readonly', '');
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
-      setCopiedEmail(true);
-    }
-  };
 
   const initialMask = shouldReduceMotion ? false : { y: '105%', opacity: 0 };
   const initialFade = shouldReduceMotion ? false : { opacity: 0, y: 14 };
@@ -80,33 +54,27 @@ export function Hero() {
       id="top"
       className="pt-10 pb-12 md:pt-16 md:pb-16 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 space-y-10 lg:space-y-12"
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start lg:items-center">
         {/* Left: Personal Editorial Centerpiece */}
-        <div className="lg:col-span-7 flex flex-col items-start gap-6 min-w-0">
-          <div className="inline-flex items-center px-3 py-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] max-w-full min-w-0">
-            <span className="font-mono-telemetry text-xs text-[var(--text-secondary)]">
-              {OWNER_PROFILE.role} · {OWNER_PROFILE.location}
-            </span>
-          </div>
-
-          <h1 className="font-display-tight tracking-[-0.04em] max-w-full">
-            <span className="block overflow-hidden pb-1">
+        <div className="lg:col-span-7 flex flex-col items-start gap-5 min-w-0">
+          <h1 className="font-display-tight max-w-full">
+            <span className="block overflow-hidden">
               <motion.span
-                className="block font-bold text-[clamp(2.5rem,5vw,4.25rem)] leading-[1.02] text-[var(--text-primary)]"
+                className="block text-xl sm:text-2xl font-medium text-[var(--text-secondary)] mb-1 tracking-tight"
                 initial={initialMask}
                 animate={{ y: '0%', opacity: 1 }}
                 transition={{
-                  duration: shouldReduceMotion ? 0 : 0.65,
+                  duration: shouldReduceMotion ? 0 : 0.58,
                   ease: MASK_EASE,
                 }}
               >
-                {OWNER_PROFILE.displayName}
+                Hi, I&apos;m
               </motion.span>
             </span>
 
-            <span className="block overflow-hidden pb-1 mt-2">
+            <span className="block overflow-hidden pb-1">
               <motion.span
-                className="block font-semibold text-[clamp(1.375rem,2.5vw,2.125rem)] tracking-[-0.03em] leading-[1.15] text-[var(--text-secondary)]"
+                className="block font-bold text-[clamp(2rem,3.6vw,3.5rem)] tracking-[-0.04em] leading-[1.04] text-[var(--text-primary)] whitespace-nowrap"
                 initial={initialMask}
                 animate={{ y: '0%', opacity: 1 }}
                 transition={{
@@ -115,7 +83,7 @@ export function Hero() {
                   ease: MASK_EASE,
                 }}
               >
-                I build production AI &amp; agentic systems.
+                {OWNER_PROFILE.displayName}.
               </motion.span>
             </span>
           </h1>
@@ -125,52 +93,26 @@ export function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{
               duration: shouldReduceMotion ? 0 : 0.52,
-              delay: shouldReduceMotion ? 0 : 0.18,
+              delay: shouldReduceMotion ? 0 : 0.14,
               ease: MASK_EASE,
             }}
-            className="editorial-prose text-base sm:text-lg text-[var(--text-secondary)] max-w-[58ch] leading-relaxed"
+            className="text-lg sm:text-xl font-semibold tracking-[-0.025em] leading-[1.25] text-[var(--text-primary)]"
           >
-            {OWNER_PROFILE.bio}
+            I build production AI &amp; agentic systems.
           </motion.p>
 
-          <motion.div
+          <motion.p
             initial={initialFade}
             animate={{ opacity: 1, y: 0 }}
             transition={{
               duration: shouldReduceMotion ? 0 : 0.52,
-              delay: shouldReduceMotion ? 0 : 0.26,
+              delay: shouldReduceMotion ? 0 : 0.22,
               ease: MASK_EASE,
             }}
-            className="flex flex-wrap items-center gap-3 pt-1"
+            className="editorial-prose text-base sm:text-[17px] text-[var(--text-secondary)] max-w-[54ch] leading-relaxed"
           >
-            <a
-              href={OWNER_PROFILE.cvPath}
-              download
-              className="min-h-[44px] px-5 rounded-full bg-[var(--text-primary)] text-[var(--bg-canvas)] text-sm font-semibold inline-flex items-center gap-2 transition-opacity hover:opacity-90 active:scale-[0.985] whitespace-nowrap"
-            >
-              <Download size={15} strokeWidth={1.75} aria-hidden="true" />
-              <span>Download Resume</span>
-            </a>
-
-            <button
-              type="button"
-              onClick={handleCopyEmail}
-              aria-label={`Copy email address ${OWNER_PROFILE.email}`}
-              className="min-h-[44px] px-5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-primary)] text-sm font-medium inline-flex items-center gap-2 transition-colors active:scale-[0.985] cursor-pointer whitespace-nowrap"
-            >
-              {copiedEmail ? (
-                <Check
-                  size={15}
-                  strokeWidth={1.75}
-                  className="text-[var(--accent-live)]"
-                  aria-hidden="true"
-                />
-              ) : (
-                <Copy size={15} strokeWidth={1.75} aria-hidden="true" />
-              )}
-              <span>{copiedEmail ? 'Email Copied' : 'Copy Email'}</span>
-            </button>
-          </motion.div>
+            {OWNER_PROFILE.bio}
+          </motion.p>
         </div>
 
         {/* Right: Monochrome Engineer Profile Card */}
@@ -180,7 +122,7 @@ export function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{
             duration: shouldReduceMotion ? 0 : 0.56,
-            delay: shouldReduceMotion ? 0 : 0.22,
+            delay: shouldReduceMotion ? 0 : 0.2,
             ease: MASK_EASE,
           }}
           className="lg:col-span-5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-[var(--highlight-top)] space-y-5"

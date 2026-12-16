@@ -229,12 +229,15 @@ export function CommandTwinDrawer({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: shouldReduceMotion ? 0.08 : 0.18 }}
+                transition={{
+                  duration: shouldReduceMotion ? 0.15 : 0.24,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
                 className="fixed inset-0 z-50 bg-black/55 dark:bg-black/75 backdrop-blur-md"
               />
             </Dialog.Overlay>
 
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 pointer-events-none">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
               <Dialog.Content
                 forceMount
                 aria-describedby="twin-drawer-desc"
@@ -244,24 +247,24 @@ export function CommandTwinDrawer({
                   initial={
                     shouldReduceMotion
                       ? { opacity: 0 }
-                      : { opacity: 0, scale: 0.96, y: 22 }
+                      : { opacity: 0, y: 120, scale: 0.84 }
                   }
                   animate={
                     shouldReduceMotion
                       ? { opacity: 1 }
-                      : { opacity: 1, scale: 1, y: 0 }
+                      : { opacity: 1, y: 0, scale: 1 }
                   }
                   exit={
                     shouldReduceMotion
                       ? { opacity: 0 }
-                      : { opacity: 0, scale: 0.96, y: 22 }
+                      : { opacity: 0, y: 84, scale: 0.88 }
                   }
                   transition={
                     shouldReduceMotion
-                      ? { duration: 0.08 }
-                      : { type: 'spring', stiffness: 360, damping: 32, mass: 0.85 }
+                      ? { duration: 0.15 }
+                      : { type: 'spring', stiffness: 320, damping: 27, mass: 0.82 }
                   }
-                  className="w-full h-[min(620px,84dvh)] rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-2xl flex flex-col overflow-hidden"
+                  className="w-full h-[min(620px,84dvh)] origin-bottom rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-2xl flex flex-col overflow-hidden"
                 >
                   <Dialog.Description id="twin-drawer-desc" className="sr-only">
                     Chat with Aditya Ranganekar&apos;s AI Twin about his projects, tech stack, and merged open-source pull requests.
@@ -334,8 +337,18 @@ export function CommandTwinDrawer({
             className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5"
             aria-live="polite"
           >
+            <motion.div
+              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+              animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+              transition={
+                shouldReduceMotion
+                  ? { duration: 0.15 }
+                  : { duration: 0.24, delay: 0.08, ease: [0.16, 1, 0.3, 1] }
+              }
+              className="min-h-full flex flex-col"
+            >
             {messages.length === 0 ? (
-              <div className="min-h-full flex flex-col justify-between gap-6">
+              <div className="flex-1 flex flex-col justify-between gap-6">
                 <div className="pt-2 space-y-1.5">
                   <p className="text-base font-medium text-[var(--text-primary)]">
                     Ask anything about my projects, stack, or open-source work.
@@ -433,6 +446,7 @@ export function CommandTwinDrawer({
                 <div ref={scrollEndRef} />
               </div>
             )}
+            </motion.div>
           </div>
 
           {/* Pinned Bottom Composer */}

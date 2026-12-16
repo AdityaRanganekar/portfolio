@@ -69,7 +69,7 @@ export default function App() {
   const activeVideoProject =
     selectedVideoProjectId ? PROJECTS.find((p) => p.id === selectedVideoProjectId) ?? null : null;
 
-  const isAnyModalOpen = twinOpen || Boolean(activeDossier) || Boolean(activeVideoProject);
+  const isOtherModalOpen = Boolean(activeDossier) || Boolean(activeVideoProject);
 
   return (
     <LayoutGroup id="dossier-morph">
@@ -78,10 +78,11 @@ export default function App() {
           theme={theme}
           onToggleTheme={toggleTheme}
           onOpenTwin={() => setTwinOpen(true)}
-          isModalOpen={isAnyModalOpen}
+          isTwinOpen={twinOpen}
+          isOtherModalOpen={isOtherModalOpen}
         />
 
-        <div className="flex-1 flex flex-col lg:pl-44 xl:pl-48">
+        <div className="flex-1 flex flex-col lg:pl-60 xl:pl-64">
           <main className="flex-1">
             <Hero />
 
