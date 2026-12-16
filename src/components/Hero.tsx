@@ -168,15 +168,18 @@ export function Hero({ onOpenTwin }: HeroProps) {
           className="lg:col-span-5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-[var(--highlight-top)] space-y-5"
         >
           <div className="flex items-start justify-between gap-4">
-            <div className="space-y-1 min-w-0">
-              <p className="font-mono-telemetry text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-                Engineer Profile
-              </p>
-              <h2 className="text-lg font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
-                {OWNER_PROFILE.name}
-              </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
-                {OWNER_PROFILE.availability}
+            <div className="space-y-1.5 min-w-0">
+              <div className="inline-flex items-center gap-2">
+                <span
+                  className="h-2 w-2 rounded-full bg-[var(--accent-live)] shrink-0"
+                  aria-hidden="true"
+                />
+                <span className="font-mono-telemetry text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-live)]">
+                  OPEN TO ROLES
+                </span>
+              </div>
+              <p className="text-base font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+                Applied AI · Backend · MLOps
               </p>
             </div>
             <span className="font-mono-telemetry text-xs font-semibold px-2.5 py-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-recessed)] text-[var(--text-primary)] shrink-0">

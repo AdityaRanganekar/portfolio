@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   Activity,
   Compass,
@@ -85,7 +86,47 @@ function renderInlineFormatting(text: string) {
   });
 }
 
+function ThinkingIndicator() {
+  const shouldReduceMotion = useReducedMotion();
+
+  return (
+    <div
+      className="inline-flex items-center gap-2.5 py-0.5 text-[var(--text-muted)]"
+      role="status"
+      aria-label="Generating response"
+    >
+      <span className="font-mono-telemetry text-xs">Thinking</span>
+      <span className="inline-flex items-center gap-1" aria-hidden="true">
+        {[0, 1, 2].map((idx) =>
+          shouldReduceMotion ? (
+            <span
+              key={idx}
+              className="h-1.5 w-1.5 rounded-full bg-[var(--text-muted)] opacity-70"
+            />
+          ) : (
+            <motion.span
+              key={idx}
+              className="h-1.5 w-1.5 rounded-full bg-[var(--text-muted)]"
+              animate={{ opacity: [0.3, 1, 0.3], y: [0, -2, 0] }}
+              transition={{
+                duration: 1.05,
+                repeat: Infinity,
+                delay: idx * 0.16,
+                ease: 'easeInOut',
+              }}
+            />
+          )
+        )}
+      </span>
+    </div>
+  );
+}
+
 function TwinMarkdownBody({ content, isStreaming }: { content: string; isStreaming?: boolean }) {
+  if (isStreaming && content.trim().length === 0) {
+    return <ThinkingIndicator />;
+  }
+
   const blocks = content.split(/\n\n+/);
 
   return (
@@ -126,15 +167,6 @@ function TwinMarkdownBody({ content, isStreaming }: { content: string; isStreami
           </p>
         );
       })}
-      {isStreaming && content.trim().length === 0 && (
-        <span className="inline-flex items-center gap-2 font-mono-telemetry text-xs text-[var(--text-muted)]">
-          <span
-            className="inline-block w-[2px] h-4 bg-[var(--accent-active)]"
-            aria-hidden="true"
-          />
-          <span>Thinking...</span>
-        </span>
-      )}
     </div>
   );
 }
@@ -306,7 +338,7 @@ export function CommandTwinDrawer({
                       </div>
                     ) : (
                       <div className="flex justify-start">
-                        <div className="max-w-[92%] space-y-3 p-3.5 sm:p-4 rounded-2xl rounded-bl-sm border border-[var(--border-hairline)] bg-[var(--bg-recessed)]">
+                        <div className="min-w-[160px] max-w-[92%] space-y-3 p-3.5 sm:p-4 rounded-2xl rounded-bl-sm border border-[var(--border-hairline)] bg-[var(--bg-recessed)]">
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-mono-telemetry text-[11px] text-[var(--text-muted)]">
                               {msg.sourceMode === 'fallback' ? 'Local Mode' : 'AI Twin'}

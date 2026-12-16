@@ -69,6 +69,8 @@ export default function App() {
   const activeVideoProject =
     selectedVideoProjectId ? PROJECTS.find((p) => p.id === selectedVideoProjectId) ?? null : null;
 
+  const isAnyModalOpen = twinOpen || Boolean(activeDossier) || Boolean(activeVideoProject);
+
   return (
     <LayoutGroup id="dossier-morph">
       <div className="min-h-svh flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] overflow-x-clip">
@@ -76,38 +78,41 @@ export default function App() {
           theme={theme}
           onToggleTheme={toggleTheme}
           onOpenTwin={() => setTwinOpen(true)}
+          isModalOpen={isAnyModalOpen}
         />
 
-        <main className="flex-1">
-          <Hero onOpenTwin={() => setTwinOpen(true)} />
+        <div className="flex-1 flex flex-col lg:pl-44 xl:pl-48 pb-20">
+          <main className="flex-1">
+            <Hero onOpenTwin={() => setTwinOpen(true)} />
 
-          <LiveSystemsSection
-            hitlMode={hitlMode}
-            onHitlModeChange={setHitlMode}
-            onOpenDossier={(id) => setSelectedDossierId(id)}
-            onOpenVideo={(id) => {
-              setSelectedDossierId(null);
-              setSelectedVideoProjectId(id);
-            }}
-          />
+            <LiveSystemsSection
+              hitlMode={hitlMode}
+              onHitlModeChange={setHitlMode}
+              onOpenDossier={(id) => setSelectedDossierId(id)}
+              onOpenVideo={(id) => {
+                setSelectedDossierId(null);
+                setSelectedVideoProjectId(id);
+              }}
+            />
 
-          <PipelinesSection
-            onOpenDossier={(id) => setSelectedDossierId(id)}
-            onOpenVideo={(id) => {
-              setSelectedDossierId(null);
-              setSelectedVideoProjectId(id);
-            }}
-          />
+            <PipelinesSection
+              onOpenDossier={(id) => setSelectedDossierId(id)}
+              onOpenVideo={(id) => {
+                setSelectedDossierId(null);
+                setSelectedVideoProjectId(id);
+              }}
+            />
 
-          <OpenSourceLedger focusedContributionId={focusedOssId} />
+            <OpenSourceLedger focusedContributionId={focusedOssId} />
 
-          <ProofStackMatrix
-            onOpenDossier={(id) => setSelectedDossierId(id)}
-            onFocusOss={(id) => setFocusedOssId(id)}
-          />
-        </main>
+            <ProofStackMatrix
+              onOpenDossier={(id) => setSelectedDossierId(id)}
+              onFocusOss={(id) => setFocusedOssId(id)}
+            />
+          </main>
 
-        <Footer onOpenTwin={() => setTwinOpen(true)} />
+          <Footer onOpenTwin={() => setTwinOpen(true)} />
+        </div>
 
         <VideoTheaterModal
           project={activeVideoProject}

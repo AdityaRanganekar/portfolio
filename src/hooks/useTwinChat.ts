@@ -88,7 +88,7 @@ function parseActionsFromText(rawText: string): {
 
   if (!match) {
     // Strip partial trailing ACTIONS:[ token while streaming
-    const partialText = rawText.replace(/\n?ACTIONS:\s*\[[^\]]*$/i, '').trimEnd();
+    const partialText = rawText.replace(/\n?ACTIONS:(?:\s*\[[^\]]*|\s*)$/i, '').trimEnd();
     return { cleanText: partialText, actionChips: [] };
   }
 
@@ -285,8 +285,6 @@ export function useTwinChat() {
         }
 
         const { cleanText, actionChips } = parseActionsFromText(accumulated);
-        const fallbackChips =
-          actionChips.length > 0 ? actionChips : resolveDeterministicFallback(prompt).actionChips;
 
         setMessages((prev) =>
           prev.map((msg) =>
@@ -294,7 +292,7 @@ export function useTwinChat() {
               ? {
                   ...msg,
                   content: cleanText,
-                  actionChips: fallbackChips,
+                  actionChips,
                   sourceMode: 'live',
                   isStreaming: false,
                 }
