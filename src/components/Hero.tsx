@@ -159,10 +159,10 @@ export function Hero() {
 
             <div className="py-3 flex flex-col gap-0.5">
               <dt className="font-mono-telemetry text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-                Focus
+                Availability
               </dt>
               <dd className="text-[var(--text-primary)] font-medium">
-                {OWNER_PROFILE.focus}
+                {OWNER_PROFILE.availabilityWindow}
               </dd>
             </div>
 

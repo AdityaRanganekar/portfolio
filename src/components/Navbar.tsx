@@ -1,13 +1,14 @@
-import { useEffect, useState } from 'react';
-import { Download, Moon, Sun, Terminal } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, ChevronUp, Download, Moon, Sun, Terminal } from 'lucide-react';
 import {
+  AnimatePresence,
   motion,
   useReducedMotion,
   useScroll,
   useSpring,
 } from 'motion/react';
 import { BrandLogo } from './BrandLogo';
-import { OWNER_PROFILE } from '../data/portfolio';
+import { OWNER_PROFILE, RESUME_TRACKS } from '../data/portfolio';
 import type { Theme } from '../hooks/useTheme';
 
 type SectionId = 'top' | 'systems' | 'pipelines' | 'open-source' | 'stack';
@@ -55,6 +56,41 @@ export function Navbar({
 
   const [showCornerName, setShowCornerName] = useState(false);
   const [activeSection, setActiveSection] = useState<SectionId>('top');
+  const [openResumeMenu, setOpenResumeMenu] = useState<'desktop' | 'mobile' | null>(null);
+  const desktopPickerRef = useRef<HTMLDivElement | null>(null);
+  const mobilePickerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!openResumeMenu) return;
+
+    const handlePointerDown = (event: MouseEvent | TouchEvent) => {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (
+        desktopPickerRef.current?.contains(target) ||
+        mobilePickerRef.current?.contains(target)
+      ) {
+        return;
+      }
+      setOpenResumeMenu(null);
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpenResumeMenu(null);
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('touchstart', handlePointerDown, { passive: true });
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('touchstart', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [openResumeMenu]);
 
   useEffect(() => {
     let rafId = 0;
@@ -144,14 +180,74 @@ export function Navbar({
           </a>
 
           <div className="flex items-center gap-2">
-            <a
-              href={OWNER_PROFILE.cvPath}
-              download
-              className="min-h-[44px] px-3.5 rounded-full border border-[var(--border-hairline)] hover:border-[var(--border-strong)] bg-[var(--bg-surface)] text-xs font-medium text-[var(--text-primary)] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
-            >
-              <Download size={14} strokeWidth={1.75} aria-hidden="true" />
-              <span>Resume</span>
-            </a>
+            <div ref={mobilePickerRef} className="relative">
+              <button
+                type="button"
+                aria-expanded={openResumeMenu === 'mobile'}
+                aria-haspopup="menu"
+                aria-controls="mobile-resume-menu"
+                onClick={() =>
+                  setOpenResumeMenu((prev) => (prev === 'mobile' ? null : 'mobile'))
+                }
+                className="min-h-[44px] px-3.5 rounded-full border border-[var(--border-hairline)] hover:border-[var(--border-strong)] bg-[var(--bg-surface)] text-xs font-medium text-[var(--text-primary)] inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Download size={14} strokeWidth={1.75} aria-hidden="true" />
+                <span>Resume</span>
+                <ChevronDown
+                  size={13}
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                  className={`transition-transform duration-200 ${
+                    openResumeMenu === 'mobile' ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              <AnimatePresence>
+                {openResumeMenu === 'mobile' && (
+                  <motion.div
+                    id="mobile-resume-menu"
+                    role="menu"
+                    aria-label="Resume tracks"
+                    initial={
+                      shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.97 }
+                    }
+                    animate={
+                      shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }
+                    }
+                    exit={
+                      shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.97 }
+                    }
+                    transition={
+                      shouldReduceMotion ? { duration: 0.12 } : { duration: 0.18, ease: EASE_OUT }
+                    }
+                    className="absolute top-full mt-2 right-0 z-50 w-56 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-1.5 shadow-xl"
+                  >
+                    <p className="px-3 py-1.5 font-mono-telemetry text-[10.5px] uppercase tracking-wider text-[var(--text-muted)]">
+                      Select Resume Track
+                    </p>
+                    {RESUME_TRACKS.map((track) => (
+                      <a
+                        key={track.href}
+                        role="menuitem"
+                        href={track.href}
+                        download
+                        onClick={() => setOpenResumeMenu(null)}
+                        className="min-h-[44px] w-full px-3 py-2 rounded-xl text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-recessed)] inline-flex items-center justify-between gap-2 transition-colors"
+                      >
+                        <span>{track.label}</span>
+                        <Download
+                          size={13}
+                          strokeWidth={1.75}
+                          className="text-[var(--text-muted)] shrink-0"
+                          aria-hidden="true"
+                        />
+                      </a>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
 
             <button
               type="button"
@@ -278,15 +374,76 @@ export function Navbar({
       </aside>
 
       {/* Desktop Bottom-Left Fixed Resume Anchor */}
-      <div className="fixed bottom-6 left-7 z-40 hidden lg:inline-flex w-52">
-        <a
-          href={OWNER_PROFILE.cvPath}
-          download
-          className="min-h-[44px] w-full px-4 rounded-full bg-[var(--text-primary)] text-[var(--bg-canvas)] hover:opacity-90 text-[13px] font-semibold inline-flex items-center justify-center gap-2 transition-opacity whitespace-nowrap"
+      <div
+        ref={desktopPickerRef}
+        className="fixed bottom-6 left-7 z-40 hidden lg:inline-flex w-52"
+      >
+        <AnimatePresence>
+          {openResumeMenu === 'desktop' && (
+            <motion.div
+              id="desktop-resume-menu"
+              role="menu"
+              aria-label="Resume tracks"
+              initial={
+                shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.97 }
+              }
+              animate={
+                shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }
+              }
+              exit={
+                shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.97 }
+              }
+              transition={
+                shouldReduceMotion ? { duration: 0.12 } : { duration: 0.18, ease: EASE_OUT }
+              }
+              className="absolute bottom-full mb-2 left-0 w-56 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-1.5 shadow-xl"
+            >
+              <p className="px-3 py-1.5 font-mono-telemetry text-[10.5px] uppercase tracking-wider text-[var(--text-muted)]">
+                Select Resume Track
+              </p>
+              {RESUME_TRACKS.map((track) => (
+                <a
+                  key={track.href}
+                  role="menuitem"
+                  href={track.href}
+                  download
+                  onClick={() => setOpenResumeMenu(null)}
+                  className="min-h-[44px] w-full px-3 py-2 rounded-xl text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-recessed)] inline-flex items-center justify-between gap-2 transition-colors"
+                >
+                  <span>{track.label}</span>
+                  <Download
+                    size={13}
+                    strokeWidth={1.75}
+                    className="text-[var(--text-muted)] shrink-0"
+                    aria-hidden="true"
+                  />
+                </a>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <button
+          type="button"
+          aria-expanded={openResumeMenu === 'desktop'}
+          aria-haspopup="menu"
+          aria-controls="desktop-resume-menu"
+          onClick={() =>
+            setOpenResumeMenu((prev) => (prev === 'desktop' ? null : 'desktop'))
+          }
+          className="min-h-[44px] w-full px-4 rounded-full bg-[var(--text-primary)] text-[var(--bg-canvas)] hover:opacity-90 text-[13px] font-semibold inline-flex items-center justify-center gap-2 transition-opacity cursor-pointer whitespace-nowrap"
         >
           <Download size={14} strokeWidth={1.75} aria-hidden="true" />
           <span>Download Resume</span>
-        </a>
+          <ChevronUp
+            size={13}
+            strokeWidth={1.75}
+            aria-hidden="true"
+            className={`transition-transform duration-200 ${
+              openResumeMenu === 'desktop' ? 'rotate-180' : ''
+            }`}
+          />
+        </button>
       </div>
 
       {/* Always-On Context-Aware Bottom-Center Command Dock */}

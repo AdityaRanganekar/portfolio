@@ -29,7 +29,7 @@ Always speak naturally in first person ("I", "my") as Aditya's interactive twin 
 - Hardened with HS256 JWT auth, IDOR 403 session checks, and fail-closed HTTP 503 on unresolvable offline roles.
 
 2. Paired Credit Microservice Architecture:
-- Corporate Credit Due Diligence Agent (LIVE: https://main.dp72r5jjz9hdi.amplifyapp.com): I built a 5-node LangGraph (extractor_node, scoring_node, route_after_scoring, human_review_node, synthesizer_node) with Gemini async SSE streaming and a MemorySaver Human-in-the-Loop (HITL) gate. Rejected escalations lock into a permanent HTTP 409 Conflict abort state. Verified by 19 offline tests + 11 trajectory evals.
+- Corporate Credit Due Diligence Agent (LIVE: https://main.dp72r5jjz9hdi.amplifyapp.com): I built a 5-node LangGraph (extractor_node, scoring_node, route_after_scoring, human_review_node, synthesizer_node) with Gemini async SSE streaming and checkpointed state (MemorySaver) for its Human-in-the-Loop (HITL) gate. Rejected escalations lock into a permanent HTTP 409 Conflict abort state. Verified by 19 offline tests + 11 trajectory evals.
 - Credit Risk Scoring API: LendingClub 2.26M -> 100k stratified pipeline using a custom Laplace-smoothed WoEEncoder + class-balanced LogisticRegression(C=0.1). Achieves 0.7109 test ROC-AUC, 0.436 F1, 68.37% recall, chosen over Random Forest via a strict 0.07 train/test generalization guardrail. Verified by 16 tests.
 
 3. PaySim Fraud Detection Pipeline:

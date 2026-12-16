@@ -19,6 +19,7 @@ export const OWNER_PROFILE = {
   focus: 'Applied AI / Backend / MLOps',
   location: 'Pune, India',
   availability: 'Open to Applied AI, Backend & MLOps roles',
+  availabilityWindow: 'Jan–Jun 2027 (6 mos) · Remote / Blr / Pune',
   bio: 'Final-year AI & Data Science engineer at VIIT Pune. I design multi-agent LangGraph workflows, train domain-specific ML models, and ship them end-to-end with FastAPI, Docker, and AWS.',
   quickStats: '2 Live Agents · 3 MLOps Systems · 2 Merged OSS PRs',
   email: 'aditya.m.ranganekar@gmail.com',
@@ -28,6 +29,21 @@ export const OWNER_PROFILE = {
   hackerrankUrl: 'https://www.hackerrank.com/profile/AdiRanganekar',
   cvPath: '/Aditya_Ranganekar_Applied_AI_Agentic_Resume.pdf',
 } as const;
+
+export const RESUME_TRACKS = [
+  {
+    label: 'Applied AI / Agentic',
+    href: '/Aditya_Ranganekar_Applied_AI_Agentic_Resume.pdf',
+  },
+  {
+    label: 'DS / ML / MLOps',
+    href: '/Aditya_Ranganekar_DS_ML_MLOps_Resume.pdf',
+  },
+  {
+    label: 'Backend / Cloud & AI',
+    href: '/Aditya_Ranganekar_Backend_Cloud_AI_Resume.pdf',
+  },
+] as const;
 
 export const HERO_TELEMETRY_STRIP: TelemetryMetric[] = [
   {
@@ -152,7 +168,7 @@ export const PROJECTS: ProjectDossier[] = [
       problem:
         'Automated credit underwriting agents cannot blindly approve high-default-risk corporate borrowers, nor can they block HTTP workers while waiting for risk committee sign-off.',
       architectureSummary:
-        'A 5-node LangGraph workbench streams real-time SSE telemetry, calls the paired Credit Risk Scoring API over HTTP, and suspends execution at a MemorySaver Human-in-the-Loop checkpoint whenever PD breaches policy thresholds.',
+        'A 5-node LangGraph workbench streams real-time SSE telemetry, calls the paired Credit Risk Scoring API over HTTP, and suspends execution via checkpointed state (MemorySaver) for Human-in-the-Loop pauses whenever PD breaches policy thresholds.',
       keyHighlights: [
         '5 explicit graph nodes: extractor_node, scoring_node, route_after_scoring, human_review_node, and synthesizer_node.',
         'Async SSE streaming delivers node transitions and scoring diagnostics to the underwriter UI in real time.',
@@ -338,7 +354,7 @@ export const PROJECTS: ProjectDossier[] = [
     isLive: false,
     statusTags: ['87.81% ACC', 'FINBERT', '12 TESTS', 'VIDEO'],
     headlineMetrics: [
-      { label: 'Test Accuracy', value: '87.81%', detail: '0.8384 macro F1', tone: 'emerald' },
+      { label: 'Val Accuracy', value: '87.81%', detail: '0.8384 macro F1', tone: 'emerald' },
       { label: 'Parameters', value: '109.5M', detail: 'ProsusAI/FinBERT', tone: 'neutral' },
       { label: 'Runtime Image', value: 'CPU Slim', detail: 'python:3.12-slim -> EB', tone: 'cobalt' },
       { label: 'Verified Suite', value: '12 tests', detail: 'Inference + S3 artifact sync', tone: 'emerald' },
@@ -755,7 +771,7 @@ export const TWIN_FALLBACK_ENTRIES: TwinFallbackEntry[] = [
     keywords: ['credit', 'hitl', 'memorysaver', '409', 'woe', 'lendingclub', '0.7109', 'sse', 'microservice'],
     answerMarkdown: [
       'My **Corporate Credit Due Diligence Agent** and **Credit Risk Scoring API** split LLM orchestration from risk math across two FastAPI services:',
-      '- **Human-in-the-Loop Workbench:** Streams real-time **Google Gemini** progress over SSE, calls `/predict_json`, and pauses high-risk deals at a MemorySaver checkpoint (**19** tests + **11** trajectory evals).',
+      '- **Human-in-the-Loop Workbench:** Streams real-time **Google Gemini** progress over SSE, calls `/predict_json`, and pauses high-risk deals using checkpointed state (MemorySaver) (**19** tests + **11** trajectory evals).',
       '- **Calibrated Scoring API:** Trains a Laplace-smoothed WoE Logistic Regression model on LendingClub loans (**0.7109** ROC-AUC, **68.37%** default recall, **16** tests).',
     ].join('\n\n'),
     actionChips: [
