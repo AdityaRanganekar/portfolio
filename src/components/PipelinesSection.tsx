@@ -3,13 +3,13 @@ import {
   ArrowUpRight,
   Database,
   FileCode2,
-  GitBranch,
   Layers,
   Play,
 } from 'lucide-react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { PROJECTS } from '../data/portfolio';
 import type { ProjectDossier, SemanticTone, SystemId } from '../types/portfolio';
+import { GitHubIcon } from './BrandIcons';
 
 interface PipelinesSectionProps {
   onOpenDossier: (id: SystemId) => void;
@@ -187,7 +187,7 @@ function PipelineCard({
               rel="noopener noreferrer"
               className="min-h-[44px] px-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-recessed)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1 transition-colors whitespace-nowrap"
             >
-              <GitBranch size={13} strokeWidth={1.5} aria-hidden="true" />
+              <GitHubIcon size={13} />
               <span>GitHub</span>
               <ArrowUpRight size={12} strokeWidth={1.5} aria-hidden="true" />
             </a>

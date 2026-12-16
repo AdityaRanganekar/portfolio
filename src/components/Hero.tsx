@@ -1,19 +1,13 @@
-import {
-  ArrowDown,
-  Award,
-  Code2,
-  Download,
-  Github,
-  Linkedin,
-  Mail,
-  Terminal,
-} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Check, Copy, Download, Mail } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
+import {
+  GitHubIcon,
+  HackerRankIcon,
+  LeetCodeIcon,
+  LinkedInIcon,
+} from './BrandIcons';
 import { EDUCATION, HERO_TELEMETRY_STRIP, OWNER_PROFILE } from '../data/portfolio';
-
-interface HeroProps {
-  onOpenTwin: () => void;
-}
 
 const MASK_EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -21,25 +15,25 @@ const PROFILE_LINKS = [
   {
     label: 'GitHub',
     href: OWNER_PROFILE.githubUrl,
-    icon: Github,
+    icon: GitHubIcon,
     external: true,
   },
   {
     label: 'LinkedIn',
     href: OWNER_PROFILE.linkedinUrl,
-    icon: Linkedin,
+    icon: LinkedInIcon,
     external: true,
   },
   {
     label: 'LeetCode',
     href: OWNER_PROFILE.leetcodeUrl,
-    icon: Code2,
+    icon: LeetCodeIcon,
     external: true,
   },
   {
     label: 'HackerRank',
     href: OWNER_PROFILE.hackerrankUrl,
-    icon: Award,
+    icon: HackerRankIcon,
     external: true,
   },
   {
@@ -50,8 +44,33 @@ const PROFILE_LINKS = [
   },
 ] as const;
 
-export function Hero({ onOpenTwin }: HeroProps) {
+export function Hero() {
   const shouldReduceMotion = useReducedMotion();
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  useEffect(() => {
+    if (!copiedEmail) return;
+    const timer = window.setTimeout(() => setCopiedEmail(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copiedEmail]);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(OWNER_PROFILE.email);
+      setCopiedEmail(true);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = OWNER_PROFILE.email;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      setCopiedEmail(true);
+    }
+  };
 
   const initialMask = shouldReduceMotion ? false : { y: '105%', opacity: 0 };
   const initialFade = shouldReduceMotion ? false : { opacity: 0, y: 14 };
@@ -124,34 +143,33 @@ export function Hero({ onOpenTwin }: HeroProps) {
             }}
             className="flex flex-wrap items-center gap-3 pt-1"
           >
-            <button
-              type="button"
-              onClick={onOpenTwin}
-              className="min-h-[44px] px-5 rounded-full bg-[var(--text-primary)] text-[var(--bg-canvas)] text-sm font-semibold inline-flex items-center gap-2.5 transition-opacity hover:opacity-90 active:scale-[0.985] cursor-pointer whitespace-nowrap"
-            >
-              <Terminal size={15} strokeWidth={1.75} aria-hidden="true" />
-              <span>Ask my Twin</span>
-              <kbd className="font-mono-telemetry text-[11px] opacity-75 px-1.5 py-0.5 rounded bg-black/15 dark:bg-white/15">
-                ⌘K
-              </kbd>
-            </button>
-
-            <a
-              href="#systems"
-              className="min-h-[44px] px-5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-primary)] text-sm font-medium inline-flex items-center gap-2 transition-colors active:scale-[0.985] whitespace-nowrap"
-            >
-              <span>View My Work</span>
-              <ArrowDown size={15} strokeWidth={1.75} aria-hidden="true" />
-            </a>
-
             <a
               href={OWNER_PROFILE.cvPath}
               download
-              className="min-h-[44px] px-4 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-recessed)] hover:border-[var(--border-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-sm font-medium inline-flex items-center gap-2 transition-colors whitespace-nowrap"
+              className="min-h-[44px] px-5 rounded-full bg-[var(--text-primary)] text-[var(--bg-canvas)] text-sm font-semibold inline-flex items-center gap-2 transition-opacity hover:opacity-90 active:scale-[0.985] whitespace-nowrap"
             >
               <Download size={15} strokeWidth={1.75} aria-hidden="true" />
               <span>Download Resume</span>
             </a>
+
+            <button
+              type="button"
+              onClick={handleCopyEmail}
+              aria-label={`Copy email address ${OWNER_PROFILE.email}`}
+              className="min-h-[44px] px-5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-primary)] text-sm font-medium inline-flex items-center gap-2 transition-colors active:scale-[0.985] cursor-pointer whitespace-nowrap"
+            >
+              {copiedEmail ? (
+                <Check
+                  size={15}
+                  strokeWidth={1.75}
+                  className="text-[var(--accent-live)]"
+                  aria-hidden="true"
+                />
+              ) : (
+                <Copy size={15} strokeWidth={1.75} aria-hidden="true" />
+              )}
+              <span>{copiedEmail ? 'Email Copied' : 'Copy Email'}</span>
+            </button>
           </motion.div>
         </div>
 
@@ -233,7 +251,7 @@ export function Hero({ onOpenTwin }: HeroProps) {
                     title={link.label}
                     className="min-w-[44px] min-h-[44px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-recessed)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center justify-center transition-colors"
                   >
-                    <Icon size={17} strokeWidth={1.75} aria-hidden="true" />
+                    <Icon size={17} aria-hidden="true" />
                   </a>
                 );
               })}

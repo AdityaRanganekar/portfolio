@@ -5,11 +5,11 @@ import {
   Database,
   ExternalLink,
   FileCode2,
-  GitBranch,
   Play,
   X,
 } from 'lucide-react';
 import type { ProjectDossier, SemanticTone, SystemId } from '../types/portfolio';
+import { GitHubIcon } from './BrandIcons';
 
 interface VideoTheaterModalProps {
   project: ProjectDossier | null;
@@ -185,7 +185,7 @@ export function VideoTheaterModal({
                         rel="noopener noreferrer"
                         className="min-h-[44px] px-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-recessed)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] inline-flex items-center gap-2 transition-colors"
                       >
-                        <GitBranch size={15} strokeWidth={1.5} aria-hidden="true" />
+                        <GitHubIcon size={14} />
                         <span>GitHub</span>
                         <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
                       </a>

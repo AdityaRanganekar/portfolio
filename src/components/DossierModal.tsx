@@ -13,6 +13,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { PROJECTS } from '../data/portfolio';
 import type { ProjectDossier, SystemId } from '../types/portfolio';
+import { GitHubIcon } from './BrandIcons';
 
 interface DossierModalProps {
   project: ProjectDossier | null;
@@ -420,6 +421,7 @@ export function DossierModal({
                           rel="noopener noreferrer"
                           className="min-h-[44px] sm:min-h-[38px] px-3.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
                         >
+                          <GitHubIcon size={13} />
                           <span>GitHub</span>
                           <ExternalLink size={13} strokeWidth={1.75} aria-hidden="true" />
                         </a>

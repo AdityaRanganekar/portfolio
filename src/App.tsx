@@ -81,9 +81,9 @@ export default function App() {
           isModalOpen={isAnyModalOpen}
         />
 
-        <div className="flex-1 flex flex-col lg:pl-44 xl:pl-48 pb-20">
+        <div className="flex-1 flex flex-col lg:pl-44 xl:pl-48">
           <main className="flex-1">
-            <Hero onOpenTwin={() => setTwinOpen(true)} />
+            <Hero />
 
             <LiveSystemsSection
               hitlMode={hitlMode}
@@ -111,7 +111,7 @@ export default function App() {
             />
           </main>
 
-          <Footer onOpenTwin={() => setTwinOpen(true)} />
+          <Footer />
         </div>
 
         <VideoTheaterModal

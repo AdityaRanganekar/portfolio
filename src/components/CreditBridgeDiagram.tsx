@@ -26,15 +26,54 @@ type SimulationStage =
   | 'authorized'
   | 'rejected';
 
-const PACKET_POSITIONS: Record<SimulationStage, { x: number; y: number }> = {
-  intake: { x: 100, y: 61 },
-  scoring: { x: 230, y: 184 },
-  evaluating: { x: 300, y: 61 },
-  'auto-cleared': { x: 671, y: 61 },
-  'hitl-paused': { x: 492, y: 61 },
-  authorized: { x: 671, y: 61 },
-  rejected: { x: 492, y: 61 },
-};
+function ActiveSignalEdge({
+  d,
+  stroke,
+  markerEnd,
+  strokeWidth = 2,
+  duration = 0.4,
+  shouldReduceMotion,
+}: {
+  d: string;
+  stroke: string;
+  markerEnd: string;
+  strokeWidth?: number;
+  duration?: number;
+  shouldReduceMotion: boolean | null;
+}) {
+  return (
+    <>
+      <motion.path
+        d={d}
+        fill="none"
+        stroke={stroke}
+        strokeWidth={strokeWidth}
+        markerEnd={markerEnd}
+        initial={{ pathLength: shouldReduceMotion ? 1 : 0 }}
+        animate={{ pathLength: 1 }}
+        transition={{ duration: shouldReduceMotion ? 0 : duration }}
+      />
+      {!shouldReduceMotion && (
+        <motion.path
+          d={d}
+          fill="none"
+          stroke={stroke}
+          strokeWidth={strokeWidth + 1}
+          strokeLinecap="round"
+          strokeDasharray="10 26"
+          opacity={0.7}
+          initial={{ strokeDashoffset: 0 }}
+          animate={{ strokeDashoffset: -36 }}
+          transition={{
+            duration: 1.15,
+            repeat: Infinity,
+            ease: 'linear',
+          }}
+        />
+      )}
+    </>
+  );
+}
 
 export function CreditBridgeDiagram({ mode, onModeChange }: CreditBridgeDiagramProps) {
   const shouldReduceMotion = useReducedMotion();
@@ -142,18 +181,9 @@ export function CreditBridgeDiagram({ mode, onModeChange }: CreditBridgeDiagramP
             ? 'INTERRUPT · AWAITING REVIEW'
             : 'EXECUTING GRAPH...';
 
-  const packetPos = PACKET_POSITIONS[stage];
   const isEmeraldTerminal = stage === 'auto-cleared' || stage === 'authorized';
   const isHitlAmber = stage === 'hitl-paused';
   const isRejectedLock = stage === 'rejected';
-
-  const packetFill = isEmeraldTerminal
-    ? 'var(--accent-live)'
-    : isHitlAmber
-      ? 'var(--accent-hitl)'
-      : isRejectedLock
-        ? 'var(--text-muted)'
-        : 'var(--accent-active)';
 
   const isLowRiskBypassActive = mode === 'low-risk' && stage === 'auto-cleared';
   const isHighRiskGateEdgeActive =
@@ -236,9 +266,36 @@ export function CreditBridgeDiagram({ mode, onModeChange }: CreditBridgeDiagramP
           <span className="font-mono-telemetry text-[var(--text-secondary)]">
             Borrower Profile: <strong className="text-[var(--text-primary)]">{scenario.applicantSummary}</strong>
           </span>
-          <span className="font-mono-telemetry text-[11px] text-[var(--text-muted)]">
-            {scenario.thresholdRule}
-          </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="font-mono-telemetry text-[11px] text-[var(--text-muted)]">
+              {scenario.thresholdRule}
+            </span>
+            <span
+              className={`font-mono-telemetry text-[11px] font-semibold px-2.5 py-0.5 rounded-full border inline-flex items-center gap-1.5 ${
+                isHitlAmber
+                  ? 'border-[var(--accent-hitl)] text-[var(--accent-hitl)] bg-[var(--bg-surface)]'
+                  : isEmeraldTerminal
+                    ? 'border-[var(--accent-live)] text-[var(--accent-live)] bg-[var(--bg-surface)]'
+                    : 'border-[var(--border-hairline)] text-[var(--text-secondary)] bg-[var(--bg-surface)]'
+              }`}
+            >
+              {(isHitlAmber || isEmeraldTerminal) && (
+                <motion.span
+                  aria-hidden="true"
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    isHitlAmber ? 'bg-[var(--accent-hitl)]' : 'bg-[var(--accent-live)]'
+                  }`}
+                  animate={shouldReduceMotion ? { opacity: 1 } : { opacity: [0.4, 1, 0.4] }}
+                  transition={
+                    shouldReduceMotion
+                      ? { duration: 0 }
+                      : { duration: 1.5, repeat: Infinity, ease: 'easeInOut' }
+                  }
+                />
+              )}
+              <span>{checkpointState}</span>
+            </span>
+          </div>
         </div>
 
         {/* Desktop & Tablet SVG Bridge (>= 640px) */}
@@ -283,6 +340,17 @@ export function CreditBridgeDiagram({ mode, onModeChange }: CreditBridgeDiagramP
               >
                 <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--accent-live)" />
               </marker>
+              <marker
+                id={`${svgScopeId}-arrow-amber`}
+                viewBox="0 0 10 10"
+                refX="7"
+                refY="5"
+                markerWidth="5.5"
+                markerHeight="5.5"
+                orient="auto-start-reverse"
+              >
+                <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--accent-hitl)" />
+              </marker>
             </defs>
 
             {/* Microservice Boundary Labels */}
@@ -315,16 +383,12 @@ export function CreditBridgeDiagram({ mode, onModeChange }: CreditBridgeDiagramP
               markerEnd={`url(#${svgScopeId}-arrow)`}
             />
             {stage !== 'intake' && (
-              <motion.path
+              <ActiveSignalEdge
                 key={`e1-${mode}-${runNonce}`}
                 d="M 136 102 L 136 130 L 182 130 L 182 150"
-                fill="none"
                 stroke="var(--accent-active)"
-                strokeWidth={2}
                 markerEnd={`url(#${svgScopeId}-arrow-cobalt)`}
-                initial={{ pathLength: shouldReduceMotion ? 1 : 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: shouldReduceMotion ? 0 : 0.4 }}
+                shouldReduceMotion={shouldReduceMotion}
               />
             )}
             <text
@@ -350,16 +414,12 @@ export function CreditBridgeDiagram({ mode, onModeChange }: CreditBridgeDiagramP
               stage === 'hitl-paused' ||
               stage === 'authorized' ||
               stage === 'rejected') && (
-              <motion.path
+              <ActiveSignalEdge
                 key={`e2-${mode}-${runNonce}`}
                 d="M 284 150 L 284 102"
-                fill="none"
                 stroke="var(--accent-active)"
-                strokeWidth={2}
                 markerEnd={`url(#${svgScopeId}-arrow-cobalt)`}
-                initial={{ pathLength: shouldReduceMotion ? 1 : 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: shouldReduceMotion ? 0 : 0.4 }}
+                shouldReduceMotion={shouldReduceMotion}
               />
             )}
             <text
@@ -382,16 +442,14 @@ export function CreditBridgeDiagram({ mode, onModeChange }: CreditBridgeDiagramP
               markerEnd={`url(#${svgScopeId}-arrow)`}
             />
             {isLowRiskBypassActive && (
-              <motion.path
+              <ActiveSignalEdge
                 key={`e3a-${runNonce}`}
                 d="M 358 38 Q 490 2 612 38"
-                fill="none"
                 stroke="var(--accent-live)"
                 strokeWidth={2.25}
+                duration={0.45}
                 markerEnd={`url(#${svgScopeId}-arrow-emerald)`}
-                initial={{ pathLength: shouldReduceMotion ? 1 : 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: shouldReduceMotion ? 0 : 0.45 }}
+                shouldReduceMotion={shouldReduceMotion}
               />
             )}
 
@@ -404,16 +462,17 @@ export function CreditBridgeDiagram({ mode, onModeChange }: CreditBridgeDiagramP
               markerEnd={`url(#${svgScopeId}-arrow)`}
             />
             {isHighRiskGateEdgeActive && (
-              <motion.path
+              <ActiveSignalEdge
                 key={`e3b-${runNonce}`}
                 d="M 376 67 L 412 67"
-                fill="none"
                 stroke={stage === 'hitl-paused' ? 'var(--accent-hitl)' : 'var(--accent-active)'}
-                strokeWidth={2}
-                markerEnd={`url(#${svgScopeId}-arrow-cobalt)`}
-                initial={{ pathLength: shouldReduceMotion ? 1 : 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: shouldReduceMotion ? 0 : 0.35 }}
+                duration={0.35}
+                markerEnd={
+                  stage === 'hitl-paused'
+                    ? `url(#${svgScopeId}-arrow-amber)`
+                    : `url(#${svgScopeId}-arrow-cobalt)`
+                }
+                shouldReduceMotion={shouldReduceMotion}
               />
             )}
 
@@ -426,16 +485,14 @@ export function CreditBridgeDiagram({ mode, onModeChange }: CreditBridgeDiagramP
               markerEnd={`url(#${svgScopeId}-arrow)`}
             />
             {stage === 'authorized' && (
-              <motion.path
+              <ActiveSignalEdge
                 key={`e4-${runNonce}`}
                 d="M 568 67 L 594 67"
-                fill="none"
                 stroke="var(--accent-live)"
                 strokeWidth={2.25}
+                duration={0.35}
                 markerEnd={`url(#${svgScopeId}-arrow-emerald)`}
-                initial={{ pathLength: shouldReduceMotion ? 1 : 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: shouldReduceMotion ? 0 : 0.35 }}
+                shouldReduceMotion={shouldReduceMotion}
               />
             )}
 
@@ -581,19 +638,6 @@ export function CreditBridgeDiagram({ mode, onModeChange }: CreditBridgeDiagramP
                 &amp; Decision
               </text>
             </g>
-
-            {/* GPU-composited Cobalt Signal Packet */}
-            <motion.g
-              initial={false}
-              animate={{ x: packetPos.x, y: packetPos.y }}
-              transition={{
-                duration: shouldReduceMotion ? 0 : 0.42,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-            >
-              <circle r={10} fill={packetFill} fillOpacity={0.22} />
-              <circle r={4.5} fill={packetFill} />
-            </motion.g>
           </svg>
         </div>
 

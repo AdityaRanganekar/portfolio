@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   Activity,
   Compass,
@@ -216,19 +216,56 @@ export function CommandTwinDrawer({
     onSendMessage(prompt);
   };
 
+  const shouldReduceMotion = useReducedMotion();
   const isLocalMode = statusMode === 'fallback' || statusMode === 'rate-limited';
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55 dark:bg-black/75 backdrop-blur-md" />
-        <Dialog.Content
-          aria-describedby="twin-drawer-desc"
-          className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-1.5rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 h-[min(620px,84dvh)] rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-2xl flex flex-col overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-active)]"
-        >
-          <Dialog.Description id="twin-drawer-desc" className="sr-only">
-            Chat with Aditya Ranganekar&apos;s AI Twin about his projects, tech stack, and merged open-source pull requests.
-          </Dialog.Description>
+      <AnimatePresence>
+        {open && (
+          <Dialog.Portal forceMount>
+            <Dialog.Overlay asChild forceMount>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: shouldReduceMotion ? 0.08 : 0.18 }}
+                className="fixed inset-0 z-50 bg-black/55 dark:bg-black/75 backdrop-blur-md"
+              />
+            </Dialog.Overlay>
+
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 pointer-events-none">
+              <Dialog.Content
+                forceMount
+                aria-describedby="twin-drawer-desc"
+                className="pointer-events-auto w-full max-w-2xl focus-visible:outline-none"
+              >
+                <motion.div
+                  initial={
+                    shouldReduceMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, scale: 0.96, y: 22 }
+                  }
+                  animate={
+                    shouldReduceMotion
+                      ? { opacity: 1 }
+                      : { opacity: 1, scale: 1, y: 0 }
+                  }
+                  exit={
+                    shouldReduceMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, scale: 0.96, y: 22 }
+                  }
+                  transition={
+                    shouldReduceMotion
+                      ? { duration: 0.08 }
+                      : { type: 'spring', stiffness: 360, damping: 32, mass: 0.85 }
+                  }
+                  className="w-full h-[min(620px,84dvh)] rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-2xl flex flex-col overflow-hidden"
+                >
+                  <Dialog.Description id="twin-drawer-desc" className="sr-only">
+                    Chat with Aditya Ranganekar&apos;s AI Twin about his projects, tech stack, and merged open-source pull requests.
+                  </Dialog.Description>
 
           {/* Pinned Top Header */}
           <header className="px-4 py-3 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] flex items-center justify-between gap-3 shrink-0">
@@ -448,8 +485,12 @@ export function CommandTwinDrawer({
               </span>
             </div>
           </form>
-        </Dialog.Content>
-      </Dialog.Portal>
+                </motion.div>
+              </Dialog.Content>
+            </div>
+          </Dialog.Portal>
+        )}
+      </AnimatePresence>
     </Dialog.Root>
   );
 }
